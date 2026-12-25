@@ -70,7 +70,8 @@ def convert(elf, filetype=2, dyld=None):
         low = min(va for va, *_ in loads)
         if dyld:
             low -= PAGE     # dyld reads the header: map it before the rest
-        cmds.append(segment("__PAGEZERO", 0, low, 0, 0, 0))
+        # At most 4 GB, as on Darwin: the stack may be below the program
+        cmds.append(segment("__PAGEZERO", 0, min(low, 1 << 32), 0, 0, 0))
         if dyld:
             cmds.append(segment("__HEADER", low, PAGE, 0, PAGE, 1))
             path = dyld.encode() + b"\0"
