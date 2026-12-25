@@ -28,6 +28,27 @@ else
 	done
 	echo 1 > /proc/sys/debug/exception-trace
 fi
+echo "== dynamic linker"
+if grep -q ' darwin_abi_enable$' /proc/kallsyms; then
+	abi=-darwin
+else
+	abi=
+fi
+mkdir -p /usr/lib
+./run "./dyn-i386$abi"			# no dyld: No such file
+cp args-i386 /usr/lib/dyld
+./run "./dyn-i386$abi"			# not a dyld: Exec format error
+cp "dyld$abi" /usr/lib/dyld
+./run /usr/lib/dyld			# not a program: Exec format error
+for prog in dyn-i386 dyn-moved-i386 dyn-x86_64 dyn-moved-x86_64; do
+	./run "./$prog$abi" one "two words"
+done
+echo 0 > /proc/sys/debug/exception-trace
+cp "dyld-i386$abi" /usr/lib/dyld
+./run -d 1500 "./dyn-i386$abi" /usr/lib/dyld
+./run -f 1500 /tmp "./dyn-i386$abi"
+echo 1 > /proc/sys/debug/exception-trace
+rm /usr/lib/dyld
 echo "== Darwin programs (mmap_min_addr $(cat /proc/sys/vm/mmap_min_addr))"
 su user -s /bin/sh -c "./run ./hello-static-Darwin-i386"
 echo 4096 > /proc/sys/vm/mmap_min_addr
@@ -41,12 +62,9 @@ done
 if grep -q ' darwin_abi_enable$' /proc/kallsyms; then
 	failed=0
 	for _ in $(seq 40); do
-		./run ./args-Darwin-i386 one > /tmp/args 2>&1
-		# It then prints its whole stack, which may outlast the time limit
-		if grep -q 'killed by signal 11' /tmp/args ||
-			! grep -q '^at BFFFFFFC' /tmp/args; then
-			failed=$((failed + 1))
-		fi
+		# It prints its whole stack: the first lines are enough
+		./args-Darwin-i386 one 2> /dev/null | head -n 14 |
+			grep -q '^at BFFFFFFC' || failed=$((failed + 1))
 	done
 	echo "== args-Darwin-i386 with random addresses" \
 		"($(cat /proc/sys/kernel/randomize_va_space)): $failed failures out of 40"

@@ -7,6 +7,9 @@
  *	run -f COUNT DIR PROGRAM
  *				damage the headers at random: exec may do
  *				anything, but the kernel must survive
+ *	run -d COUNT PROGRAM DYLD
+ *				the same with the dynamic linker DYLD that
+ *				PROGRAM asks for; DYLD is lost
  */
 #define _GNU_SOURCE
 #include <errno.h>
@@ -54,13 +57,10 @@ static int run(const char *path, char **argv, int quiet)
 	return err ? -err : status;
 }
 
-static int run_image(const char *dir, const unsigned char *data, size_t size)
+static void store(const char *path, const unsigned char *data, size_t size)
 {
-	char path[256];
-	char *argv[] = { path, NULL };
 	int fd;
 
-	snprintf(path, sizeof(path), "%s/damaged", dir);
 	unlink(path);
 	fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0755);
 	if (fd < 0 || write(fd, data, size) != (ssize_t)size) {
@@ -68,6 +68,15 @@ static int run_image(const char *dir, const unsigned char *data, size_t size)
 		exit(1);
 	}
 	close(fd);
+}
+
+static int run_image(const char *dir, const unsigned char *data, size_t size)
+{
+	char path[256];
+	char *argv[] = { path, NULL };
+
+	snprintf(path, sizeof(path), "%s/damaged", dir);
+	store(path, data, size);
 	return run(path, argv, 1);
 }
 
@@ -177,8 +186,10 @@ static int bad(const char *dir)
 	return failed != 0;
 }
 
-static int fuzz(int count, const char *dir)
+/* With a dir, start the damaged file. Else write it to dyld, start program */
+static int fuzz(int count, const char *dir, char *program, const char *dyld)
 {
+	char *argv[] = { program, NULL };
 	static unsigned char copy[sizeof(image)];
 	int refused = 0, killed = 0, ended = 0, i;
 	size_t head = 32 + *word(image, 20);
@@ -190,7 +201,12 @@ static int fuzz(int count, const char *dir)
 		memcpy(copy, image, image_size);
 		while (n--)
 			copy[rand() % head] = rand() % 3 ? rand() : 0xff;
-		ret = run_image(dir, copy, image_size);
+		if (dir) {
+			ret = run_image(dir, copy, image_size);
+		} else {
+			store(dyld, copy, image_size);
+			ret = run(program, argv, 1);
+		}
 		if (ret < 0)
 			refused++;
 		else if (WIFSIGNALED(ret))
@@ -210,12 +226,17 @@ int main(int argc, char **argv)
 	}
 	if (argc == 5 && !strcmp(argv[1], "-f")) {
 		load(argv[4]);
-		return fuzz(atoi(argv[2]), argv[3]);
+		return fuzz(atoi(argv[2]), argv[3], NULL, NULL);
+	}
+	if (argc == 5 && !strcmp(argv[1], "-d")) {
+		load(argv[4]);
+		return fuzz(atoi(argv[2]), NULL, argv[3], argv[4]);
 	}
 	if (argc >= 2 && argv[1][0] != '-') {
 		report(argv[1], run(argv[1], argv + 1, 0));
 		return 0;
 	}
-	fprintf(stderr, "usage: run PROGRAM [ARG...] | -b DIR PROGRAM | -f COUNT DIR PROGRAM\n");
+	fprintf(stderr, "usage: run PROGRAM [ARG...] | -b DIR PROGRAM | -f COUNT DIR PROGRAM\n"
+		"           | -d COUNT PROGRAM DYLD\n");
 	return 1;
 }

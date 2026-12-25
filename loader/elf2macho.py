@@ -2,6 +2,8 @@
 """Convert a static ELF executable to a static Mach-O one, or build a FAT file.
 
     elf2macho.py INPUT.elf OUTPUT
+    elf2macho.py --dyld PATH INPUT.elf OUTPUT   (program that asks for dyld)
+    elf2macho.py --dylinker INPUT.elf OUTPUT    (dyld itself)
     elf2macho.py --fat OUTPUT MACHO...
 
 Only what the loader needs is written: __PAGEZERO, one segment for each PT_LOAD
@@ -24,7 +26,7 @@ def align(n):
     return (n + PAGE - 1) & -PAGE
 
 
-def convert(elf):
+def convert(elf, filetype=2, dyld=None):
     if elf[:4] != b"\x7fELF":
         sys.exit("not an ELF file")
     is64 = elf[4] == 2
@@ -63,7 +65,17 @@ def convert(elf):
                            name.encode(), va, size, off, filesz, prot, prot,
                            0, 0)
 
-    cmds = [segment("__PAGEZERO", 0, min(va for va, *_ in loads), 0, 0, 0)]
+    cmds = []
+    if filetype == 2:
+        low = min(va for va, *_ in loads)
+        if dyld:
+            low -= PAGE     # dyld reads the header: map it before the rest
+        cmds.append(segment("__PAGEZERO", 0, low, 0, 0, 0))
+        if dyld:
+            cmds.append(segment("__HEADER", low, PAGE, 0, PAGE, 1))
+            path = dyld.encode() + b"\0"
+            path = path.ljust((len(path) + 7) & -8, b"\0")
+            cmds.append(struct.pack("<III", 0xe, 12 + len(path), 12) + path)
     pos, data = PAGE, b""
     for i, (va, memsz, body, prot) in enumerate(loads):
         cmds.append(segment("__SEG%d" % i, va, memsz, pos if body else 0,
@@ -80,7 +92,7 @@ def convert(elf):
                             words, *state))
 
     blob = b"".join(cmds)
-    head = struct.pack("<7I", 0xfeedfacf if is64 else 0xfeedface, cpu, sub, 2,
+    head = struct.pack("<7I", 0xfeedfacf if is64 else 0xfeedface, cpu, sub, filetype,
                        len(cmds), len(blob), 1)
     if is64:
         head += struct.pack("<I", 0)
@@ -103,6 +115,12 @@ def main(args):
     if len(args) >= 3 and args[0] == "--fat":
         out = args[1]
         result = fat([open(f, "rb").read() for f in args[2:]])
+    elif len(args) == 4 and args[0] == "--dyld":
+        out = args[3]
+        result = convert(open(args[2], "rb").read(), dyld=args[1])
+    elif len(args) == 3 and args[0] == "--dylinker":
+        out = args[2]
+        result = convert(open(args[1], "rb").read(), filetype=7)
     elif len(args) == 2:
         out = args[1]
         result = convert(open(args[0], "rb").read())

@@ -5,7 +5,7 @@
 #
 # For a 32-bit kernel, set BUSYBOX to a 32-bit one and M32=-m32.
 # SYSENTER from 32-bit programs needs an Intel CPU, such as CPU=Nehalem.
-# Needs qemu-system-x86_64, cpio and a static busybox. KVM is used if present.
+# Needs qemu-system-x86_64, cpio, a static busybox, clang and lld. KVM is used if present.
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 image=$1
@@ -25,7 +25,12 @@ chmod +x "$root/init"
 touch "$root/etc/group"
 printf "root:x:0:0::/:/bin/sh\nuser:x:1000:1000::/:/bin/sh\n" > "$root/etc/passwd"
 cp "$out"/run "$out"/args-i386 "$out"/args-x86_64 \
-	"$out"/args-aarch64 "$out"/args-fat "$out"/args-fat-i386 "$root/t"
+	"$out"/args-aarch64 "$out"/args-fat "$out"/args-fat-i386 \
+	"$out"/dyld "$out"/dyld-darwin \
+	"$out"/dyld-i386 "$out"/dyld-i386-darwin "$root/t"
+for f in "$out"/dyn-*; do
+	case $f in *.elf) ;; *) cp "$f" "$root/t" ;; esac
+done
 for f in "$here"/../bin-arch/*-Darwin-i386; do
 	cp "$f" "$root/t"
 done
