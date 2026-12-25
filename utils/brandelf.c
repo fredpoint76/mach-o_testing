@@ -30,7 +30,7 @@
 #include <sys/cdefs.h>
 #include <sys/types.h>
 #ifdef __linux__
-#include <linux/elf.h>
+#include <elf.h>
 #elif __NetBSD__
 #include <elf.h>
 int errno;

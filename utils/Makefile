@@ -1,4 +1,5 @@
-LDFLAGS = -I../../kernel/include
+os ?= $(shell uname)
+LDFLAGS =
 DIRS = 
 LD = ld
 ifneq (,$(filter Linux NetBSD FreeBSD,$(os)))

@@ -1,3 +1,4 @@
+#include "asm_osx2linux.h"
 #include "printf.h"
 #include "strcmp.h"
 
@@ -51,7 +52,7 @@ int main(int argc, char *argv[], char *envp[]) {
 			(unsigned int) &envp[i], (unsigned int) envp[i], envp[i]);
 
 
-#if 1
+#ifndef __linux__	/* the stack is not at a fixed address on Linux */
 	{
 		unsigned int *p, *begin, *end;
 		char a, b, c, d;

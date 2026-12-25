@@ -3,7 +3,7 @@ DEBUG = -g
 OFLAG =
 # -fasm-blocks
 # General flags setup
-CFLAGS = $(DEBUG) $(OFLAG) -Wall -Wno-pointer-to-int-cast -fno-builtin-printf
+CFLAGS = $(DEBUG) $(OFLAG) -Wall -Wno-pointer-to-int-cast -fno-builtin
 STATIC = -static
 
 TARGETS_ALL_ARCHS = hello-static hello-dynamic args func
@@ -17,6 +17,11 @@ os := $(shell uname)
 ifneq (,$(filter Linux NetBSD FreeBSD OpenBSD,$(os)))
 # Linux/FreeBSD/NetBSD/OpenBSD
 arch := $(shell uname -m)
+# The 64-bit programs do not have the Linux system calls: build the 32-bit
+# ones on x86_64 too (needs gcc-multilib)
+ifeq (x86_64,$(arch))
+  arch := i686
+endif
 DIRS = 
 LD = gcc
 ifeq (ppc,$(arch))
@@ -49,8 +54,8 @@ else
   TEST = test-arm
 else
  ifneq (,$(filter i386 i486 i586 i686,$(arch)))
-  ARCH32 = -march=i386
-  ARCH64 = -march=x86_64
+  ARCH32 = -m32
+  ARCH64 = -m64
   CFLAGS_STATIC = $(CFLAGS) $(ARCH32) $(STATIC)
   CFLAGS_STATIC_64 = $(CFLAGS) $(ARCH64) $(STATIC)
   CFLAGS_DYNAMIC = $(CFLAGS) $(ARCH32)
