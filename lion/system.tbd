@@ -6,7 +6,9 @@ current-version: 159.1
 compatibility-version: 1
 exports:
   - archs: [ x86_64 ]
-    symbols: [ ___error, __dispatch_source_type_read, __dispatch_source_type_timer, _abort,
+    symbols: [ ___error, __dispatch_source_type_read, __dispatch_source_type_timer,
+               __dyld_get_image_header, __dyld_get_image_name,
+               __dyld_get_image_vmaddr_slide, __dyld_image_count, _abort,
                _accept, _bind, _close, _connect, _dispatch_get_global_queue,
                _dispatch_group_async_f, _dispatch_group_create, _dispatch_group_wait,
                _dispatch_queue_create, _dispatch_resume, _dispatch_semaphore_create,
@@ -22,7 +24,7 @@ exports:
                _pthread_mutex_lock, _pthread_mutex_unlock, _pthread_rwlock_init,
                _pthread_rwlock_rdlock, _pthread_rwlock_unlock, _pthread_rwlock_wrlock,
                _pthread_self, _read, _recv, _recvfrom, _recvmsg, _select, _send, _sendfile,
-               _sendmsg, _sendto, _setitimer, _setsockopt, _shutdown, _signal, _snprintf,
+               _sendmsg, _sendto, _setitimer, _setsockopt, _shutdown, _signal, _sleep, _snprintf,
                _socket, _socketpair, _strcmp, _strlen, _unlink, _usleep, _write,
                dyld_stub_binder ]
 ...

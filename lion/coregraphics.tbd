@@ -1,0 +1,14 @@
+--- !tapi-tbd-v3
+archs: [ x86_64 ]
+platform: macosx
+install-name: '/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics'
+current-version: 600
+compatibility-version: 64
+exports:
+  - archs: [ x86_64 ]
+    symbols: [ _CGDataProviderCopyData, _CGDisplayCreateImage, _CGEventCreateKeyboardEvent,
+               _CGEventCreateMouseEvent, _CGEventKeyboardSetUnicodeString, _CGEventPost,
+               _CGEventSetFlags, _CGImageGetBitmapInfo, _CGImageGetBitsPerPixel,
+               _CGImageGetBytesPerRow, _CGImageGetDataProvider, _CGImageGetHeight,
+               _CGImageGetWidth, _CGMainDisplayID, _CGWindowListCopyWindowInfo ]
+...
