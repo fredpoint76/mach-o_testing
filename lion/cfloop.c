@@ -19,7 +19,7 @@ long write(int,const void*,unsigned long); void exit(int) __attribute__((noretur
 int snprintf(char*,unsigned long,const char*,...); unsigned long strlen(const char*);
 int NXArgc; char **NXArgv, **environ; char *__progname = "cfloop";
 static int ticks, perf, msgs, rcv_id;
-#define P(...) do { char b[200]; snprintf(b,sizeof b,__VA_ARGS__); write(1,b,strlen(b)); } while (0)
+#define P(...) do { char out_[200]; snprintf(out_,sizeof out_,__VA_ARGS__); write(1,out_,strlen(out_)); } while (0)
 static void tick(R t, void *i) { P("timer %d\n", ++ticks); if (ticks == 5) CFRunLoopStop(CFRunLoopGetCurrent()); }
 static void perform(void *i) { perf++; P("source\n"); }
 static void onmsg(R p, void *m, long n, void *i) { msgs++; rcv_id = ((struct msg*)m)->id; P("port message %d\n", rcv_id); }

@@ -35,7 +35,7 @@ extern const char *__p__dispatch_source_type_timer, *__p__dispatch_source_type_r
 extern const char _dispatch_source_type_timer, _dispatch_source_type_read;
 #endif
 int NXArgc; char **NXArgv, **environ; char *__progname = "threads";
-#define P(...) do { char b[200]; snprintf(b,sizeof b,__VA_ARGS__); write(1,b,strlen(b)); } while (0)
+#define P(...) do { char out_[200]; snprintf(out_,sizeof out_,__VA_ARGS__); write(1,out_,strlen(out_)); } while (0)
 #define SEC 1000000000LL
 static int step, last = 99;
 static void check(int ok, const char *what) {

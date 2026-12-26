@@ -25,7 +25,7 @@ struct un { u8 len, fam; char path[104]; };
 #define LO 0x0100007f
 int NXArgc; char **NXArgv, **environ; char *__progname = "net";
 #define errno (*__error())
-#define P(...) do { char b[200]; snprintf(b,sizeof b,__VA_ARGS__); write(1,b,strlen(b)); } while (0)
+#define P(...) do { char out_[200]; snprintf(out_,sizeof out_,__VA_ARGS__); write(1,out_,strlen(out_)); } while (0)
 static int step;
 static void check(int ok, const char *what) {
 	int e = errno;
