@@ -1,0 +1,64 @@
+#!/bin/busybox sh
+# Start of the virtual machine: launchd and a few services of Mac OS X 10.7, not
+# modified, WindowServer without a real screen, Smultron, and ecran-pont between
+# them and the screen, the keyboard and the mouse of Linux. The machine stops with
+# Smultron. /conf holds BITS=64 or BITS=32, and TEST=1 for a shell on a virtio port.
+/bin/busybox --install -s /bin
+mkdir -p /proc /sys /tmp /dev /t /plists /var/root/Desktop /var/root/Documents /var/log
+mount -t proc proc /proc; mount -t sysfs sysfs /sys; mount -t devtmpfs dev /dev
+echo 1 > /proc/sys/kernel/printk; echo 0 > /proc/sys/kernel/printk_ratelimit
+echo 4096 > /proc/sys/vm/mmap_min_addr
+insmod /mach.ko
+. /conf
+ifconfig lo 127.0.0.1 up
+
+# job NAME KEYS PROGRAM [ARGUMENT]... : a job of launchd
+job() {
+	name=$1 keys=$2 args=; shift 2
+	for a in "$@"; do args="$args<string>$a</string>"; done
+	cat > /System/Library/LaunchDaemons/$name.plist <<Z
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict><key>Label</key><string>$name</string><key>ProgramArguments</key><array>$args</array><key>RunAtLoad</key><true/>$keys<key>StandardOutPath</key><string>/var/log/$name</string><key>StandardErrorPath</key><string>/var/log/$name</string></dict></plist>
+Z
+}
+
+# /plists has the files of Mac OS X for the services that Smultron asks for
+rm -f /System/Library/LaunchDaemons/*
+for s in coreservicesd notifyd syslogd opendirectoryd pboard; do
+	cp /plists/com.apple.$s.plist /System/Library/LaunchDaemons/
+done
+job com.apple.WindowServer '<key>EnvironmentVariables</key><dict><key>DYLD_INSERT_LIBRARIES</key><string>/usr/local/lib/event-lock.dylib</string></dict><key>MachServices</key><dict><key>com.apple.windowserver</key><true/><key>com.apple.windowserver.active</key><dict><key>HideUntilCheckIn</key><true/></dict></dict>' \
+	/System/Library/Frameworks/ApplicationServices.framework/Frameworks/CoreGraphics.framework/Resources/WindowServer -virtualonly
+app=/Applications; [ "$BITS" = 32 ] && app=/App32
+job smultron '<key>EnvironmentVariables</key><dict><key>HOME</key><string>/Users/essai</string><key>USER</key><string>root</string></dict>' \
+	$app/Smultron.app/Contents/MacOS/Smultron
+job pont '' /ecran-pont-64 $STATS
+chmod 644 /System/Library/LaunchDaemons/*
+
+# Without this, each key waits for the next refresh of the screen, 123 ms
+mkdir -p /Library/Preferences
+for f in windowserver WindowServer; do cat > /Library/Preferences/com.apple.$f.plist <<'Z'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict><key>Compositor</key><dict><key>deferredUpdates</key><integer>0</integer></dict></dict></plist>
+Z
+done
+
+fb=/sys/class/graphics/fb0
+head -1 $fb/modes > $fb/mode; echo 0 > $fb/blank
+if [ "$TEST" = 1 ]; then
+	( while ! ls /dev/vport*p1 > /dev/null 2>&1; do sleep 1; done
+	  while :; do sh <> $(ls /dev/vport*p1 | head -1) >&0 2>&1; usleep 200000; done ) &
+fi
+
+# launchd has to be process 1
+unshare -m -p -f sh -c 'mount -t proc proc /proc; exec /sbin/launchd' > /t/launchd 2>&1 &
+seen=
+while sleep 1; do
+	if grep -qx Smultron /proc/[0-9]*/comm 2>/dev/null; then seen=1; elif [ "$seen" ]; then break; fi
+done
+echo "=== Smultron has ended"
+dmesg | grep -E 'segfault|traps:|BUG|WARNING|KASAN|Oops|missing|implemented' | sed 's/^\[[^]]*\] //; s/\[[0-9]*\]//' | sort | uniq -c
+tail -40 /var/log/smultron; grep -a smultron /var/log/system.log | tail -5
+sync; reboot -f

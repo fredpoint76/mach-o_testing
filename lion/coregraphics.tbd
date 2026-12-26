@@ -7,8 +7,10 @@ compatibility-version: 64
 exports:
   - archs: [ x86_64 ]
     symbols: [ _CGDataProviderCopyData, _CGDisplayCreateImage, _CGEventCreateKeyboardEvent,
-               _CGEventCreateMouseEvent, _CGEventKeyboardSetUnicodeString, _CGEventPost,
-               _CGEventSetFlags, _CGImageGetBitmapInfo, _CGImageGetBitsPerPixel,
-               _CGImageGetBytesPerRow, _CGImageGetDataProvider, _CGImageGetHeight,
-               _CGImageGetWidth, _CGMainDisplayID, _CGWindowListCopyWindowInfo ]
+               _CGEventCreateMouseEvent, _CGEventCreateScrollWheelEvent,
+               _CGEventKeyboardSetUnicodeString, _CGEventPost, _CGEventSetFlags,
+               _CGEventSetIntegerValueField, _CGEventSetLocation, _CGImageGetBitmapInfo,
+               _CGImageGetBitsPerPixel, _CGImageGetBytesPerRow, _CGImageGetDataProvider,
+               _CGImageGetHeight, _CGImageGetWidth, _CGImageRelease, _CGMainDisplayID,
+               _CGWindowListCopyWindowInfo ]
 ...

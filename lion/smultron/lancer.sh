@@ -1,0 +1,32 @@
+#!/bin/bash
+# lancer.sh 64|32 [veille]: open Smultron in a window. The virtual machine has no
+# network and lives in memory. With "veille", it also stops at the end of stdin:
+# the console of Windows, when it is closed, takes wsl.exe away without a signal.
+D=$(dirname "$(readlink -f "$0")"); B=${1:-64}; [ "$B" = 32 ] || B=64
+exec 9> "$D/verrou"; [ -n "$PLUSIEURS" ] || flock -n 9 || { echo "Smultron est déjà ouvert."; exit 3; }
+[ -e /dev/kvm ] || { echo "KVM manque dans Debian : la machine virtuelle ne peut pas démarrer."; exit 4; }
+T=$(mktemp -d /dev/shm/smultron.XXXXXX); q=
+fin() {
+	trap '' HUP INT TERM
+	if [ -n "$q" ] && kill $q 2>/dev/null; then
+		for i in 1 2 3 4 5 6; do kill -0 $q 2>/dev/null || break; sleep .5; done
+		kill -9 $q 2>/dev/null
+	fi
+	rm -rf "$T"
+}
+trap fin EXIT; trap 'exit 1' HUP INT TERM
+cat "$D/base.cpio" "$D/bits-$B.cpio" $EXTRA > "$T/i.cpio"
+export SDL_VIDEODRIVER=${SDL_VIDEODRIVER:-x11} DISPLAY=${DISPLAY:-:0}
+qemu-system-x86_64 -name "Smultron ($B bits)" -accel kvm -cpu host -m 8192 -smp 4 \
+	-kernel "$D/bzImage" -initrd "$T/i.cpio" -append 'console=ttyS0 panic=-1 quiet' \
+	-nic none -no-reboot -monitor none -parallel none \
+	-serial "file:$D/dernier-journal${PLUSIEURS:+-$B}.txt" \
+	-vga none -device VGA,edid=on,xres=1280,yres=1024 -device virtio-keyboard-pci -device virtio-tablet-pci \
+	-display ${AFFICHAGE:-sdl,show-cursor=on,grab-mod=rctrl} $SUPPL 9>&- 2> "$D/dernier-qemu.txt" &
+q=$!
+( sleep 8; rm -f "$T/i.cpio" ) 9>&- &
+if [ "$2" = veille ]; then ( cat > /dev/null; kill $$ 2>/dev/null ) 9>&- <&0 & v=$!; fi
+wait $q; r=$?; q=
+[ -n "$v" ] && kill $v 2>/dev/null
+[ $r = 0 ] || { echo "La machine virtuelle s'est arrêtée avec le code $r :"; tail -5 "$D/dernier-qemu.txt"; }
+exit $r

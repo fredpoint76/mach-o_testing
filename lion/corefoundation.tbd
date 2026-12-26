@@ -6,5 +6,10 @@ current-version: 635.21
 compatibility-version: 150
 exports:
   - archs: [ x86_64 ]
-    symbols: [ _CFRunLoopGetCurrent, _CFRunLoopAddTimer, _CFRunLoopTimerCreate, _CFAbsoluteTimeGetCurrent, _CFRunLoopRunInMode, _CFRunLoopStop, _kCFRunLoopDefaultMode, _CFRunLoopSourceCreate, _CFRunLoopAddSource, _CFRunLoopSourceSignal, _CFRunLoopWakeUp, _CFMachPortCreate, _CFMachPortCreateRunLoopSource, _CFMachPortGetPort, _CFArrayGetCount, _CFDataGetBytePtr, _CFDataGetLength, _CFRelease, _CFShow ]
+    symbols: [ _CFAbsoluteTimeGetCurrent, _CFArrayGetCount, _CFDataGetBytePtr,
+               _CFDataGetLength, _CFMachPortCreate, _CFMachPortCreateRunLoopSource,
+               _CFMachPortGetPort, _CFRelease, _CFRunLoopAddSource, _CFRunLoopAddTimer,
+               _CFRunLoopGetCurrent, _CFRunLoopRunInMode, _CFRunLoopSourceCreate,
+               _CFRunLoopSourceSignal, _CFRunLoopStop, _CFRunLoopTimerCreate,
+               _CFRunLoopWakeUp, _CFShow, _kCFRunLoopDefaultMode ]
 ...

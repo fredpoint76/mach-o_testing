@@ -1,0 +1,398 @@
+# Names of the files of Mac OS X 10.7 in the image, from the Base System and from
+# the packages of the installer. "/" at the end: the whole directory. Libraries have
+# to be the universal ones of the packages: those of the Base System are x86_64 only.
+# Its .nib files are missing in the packages, take them from the Base System.
+/Library/ColorSync/Profiles/Black & White.icc
+/Library/ColorSync/Profiles/Blue Tone.icc
+/Library/ColorSync/Profiles/Gray Tone.icc
+/Library/ColorSync/Profiles/Lightness Decrease.icc
+/Library/ColorSync/Profiles/Lightness Increase.icc
+/Library/ColorSync/Profiles/Sepia Tone.icc
+/Library/ColorSync/Profiles/WebSafeColors.icc
+/Library/Preferences/SystemConfiguration/autodiskmount.plist
+/Library/Preferences/SystemConfiguration/com.apple.Boot.plist
+/Library/Preferences/com.apple.P2PSupervisor.plist
+/Library/Preferences/com.apple.airport.opproam.plist
+/Library/Preferences/com.apple.security.appsandbox.plist
+/System/Library/Caches/com.apple.kext.caches/Startup/kernelcache
+/System/Library/ColorSync/Profiles/AdobeRGB1998.icc
+/System/Library/ColorSync/Profiles/Generic CMYK Profile.icc
+/System/Library/ColorSync/Profiles/Generic Gray Gamma 2.2 Profile.icc
+/System/Library/ColorSync/Profiles/Generic Gray Profile.icc
+/System/Library/ColorSync/Profiles/Generic Lab Profile.icc
+/System/Library/ColorSync/Profiles/Generic RGB Profile.icc
+/System/Library/ColorSync/Profiles/Generic XYZ Profile.icc
+/System/Library/ColorSync/Profiles/sRGB Profile.icc
+/System/Library/Components/AUSpeechSynthesis.component/
+/System/Library/Components/AudioCodecs.component/
+/System/Library/Components/CoreAudio.component/
+/System/Library/CoreServices/CoreTypes.bundle/
+/System/Library/CoreServices/SystemVersion.plist
+/System/Library/CoreServices/coreservicesd
+/System/Library/DirectoryServices/
+/System/Library/Displays/Info.plist
+/System/Library/Displays/Overrides/
+/System/Library/Displays/version.plist
+/System/Library/Extensions/IOGraphicsFamily.kext/
+/System/Library/Extensions/IOHIDFamily.kext/
+/System/Library/Fonts/._HelveLTMM
+/System/Library/Fonts/._Helvetica LT MM
+/System/Library/Fonts/._Times LT MM
+/System/Library/Fonts/._TimesLTMM
+/System/Library/Fonts/Apple Braille Outline 6 Dot.ttf
+/System/Library/Fonts/Apple Braille Outline 8 Dot.ttf
+/System/Library/Fonts/Apple Braille Pinpoint 6 Dot.ttf
+/System/Library/Fonts/Apple Braille Pinpoint 8 Dot.ttf
+/System/Library/Fonts/Apple Braille.ttf
+/System/Library/Fonts/Apple Color Emoji.ttf
+/System/Library/Fonts/Apple Symbols.ttf
+/System/Library/Fonts/AppleGothic.ttf
+/System/Library/Fonts/AquaKana.ttc
+/System/Library/Fonts/Base/._HelveLTMM
+/System/Library/Fonts/Base/._Helvetica LT MM
+/System/Library/Fonts/Base/._Times LT MM
+/System/Library/Fonts/Base/._TimesLTMM
+/System/Library/Fonts/Base/Apple Symbols.ttf
+/System/Library/Fonts/Base/AppleGothic.ttf
+/System/Library/Fonts/Base/AquaKana.ttc
+/System/Library/Fonts/Base/Arial Bold.ttf
+/System/Library/Fonts/Base/Arial Italic.ttf
+/System/Library/Fonts/Base/Arial Narrow.ttf
+/System/Library/Fonts/Base/Arial.ttf
+/System/Library/Fonts/Base/ArialHB.ttf
+/System/Library/Fonts/Base/ArialHBBold.ttf
+/System/Library/Fonts/Base/Courier New Bold.ttf
+/System/Library/Fonts/Base/Courier New Italic.ttf
+/System/Library/Fonts/Base/Courier New.ttf
+/System/Library/Fonts/Base/Courier.ttc
+/System/Library/Fonts/Base/Geeza Pro.ttf
+/System/Library/Fonts/Base/Geneva.ttf
+/System/Library/Fonts/Base/Georgia Bold.ttf
+/System/Library/Fonts/Base/Georgia Italic.ttf
+/System/Library/Fonts/Base/Georgia.ttf
+/System/Library/Fonts/Base/HelveLTMM
+/System/Library/Fonts/Base/HelveLTMM:rsrc
+/System/Library/Fonts/Base/Helvetica LT MM
+/System/Library/Fonts/Base/Helvetica LT MM:rsrc
+/System/Library/Fonts/Base/Helvetica.ttc
+/System/Library/Fonts/Base/HelveticaNeue.ttc
+/System/Library/Fonts/Base/Keyboard.ttf
+/System/Library/Fonts/Base/LastResort.ttf
+/System/Library/Fonts/Base/LucidaGrande.ttc
+/System/Library/Fonts/Base/Menlo.ttc
+/System/Library/Fonts/Base/Monaco.ttf
+/System/Library/Fonts/Base/STHeiti Light.ttc
+/System/Library/Fonts/Base/Symbol.ttf
+/System/Library/Fonts/Base/Tahoma Bold.ttf
+/System/Library/Fonts/Base/Tahoma.ttf
+/System/Library/Fonts/Base/Thonburi.ttf
+/System/Library/Fonts/Base/Times LT MM
+/System/Library/Fonts/Base/Times LT MM:rsrc
+/System/Library/Fonts/Base/Times New Roman Bold.ttf
+/System/Library/Fonts/Base/Times New Roman Italic.ttf
+/System/Library/Fonts/Base/Times New Roman.ttf
+/System/Library/Fonts/Base/Times.ttc
+/System/Library/Fonts/Base/TimesLTMM
+/System/Library/Fonts/Base/TimesLTMM:rsrc
+/System/Library/Fonts/Base/Trebuchet MS Bold.ttf
+/System/Library/Fonts/Base/Trebuchet MS Italic.ttf
+/System/Library/Fonts/Base/Trebuchet MS.ttf
+/System/Library/Fonts/Base/Verdana Bold.ttf
+/System/Library/Fonts/Base/Verdana Italic.ttf
+/System/Library/Fonts/Base/Verdana.ttf
+/System/Library/Fonts/Base/ZapfDingbats.ttf
+/System/Library/Fonts/Base/ヒラギノ角ゴ ProN W3.otf
+/System/Library/Fonts/Courier.dfont
+/System/Library/Fonts/Geeza Pro Bold.ttf
+/System/Library/Fonts/Geeza Pro.ttf
+/System/Library/Fonts/Geneva.dfont
+/System/Library/Fonts/HelveLTMM
+/System/Library/Fonts/Helvetica LT MM
+/System/Library/Fonts/Helvetica.dfont
+/System/Library/Fonts/HelveticaNeue.dfont
+/System/Library/Fonts/HelveticaNeueDeskUI.ttc
+/System/Library/Fonts/Keyboard.ttf
+/System/Library/Fonts/LastResort.ttf
+/System/Library/Fonts/LucidaGrande.ttc
+/System/Library/Fonts/MarkerFelt.ttc
+/System/Library/Fonts/Menlo.ttc
+/System/Library/Fonts/Monaco.dfont
+/System/Library/Fonts/STHeiti Light.ttc
+/System/Library/Fonts/STHeiti Medium.ttc
+/System/Library/Fonts/Symbol.ttf
+/System/Library/Fonts/Thonburi.ttf
+/System/Library/Fonts/ThonburiBold.ttf
+/System/Library/Fonts/Times LT MM
+/System/Library/Fonts/Times.dfont
+/System/Library/Fonts/TimesLTMM
+/System/Library/Fonts/ZapfDingbats.ttf
+/System/Library/Fonts/ヒラギノ明朝 ProN W3.otf
+/System/Library/Fonts/ヒラギノ明朝 ProN W6.otf
+/System/Library/Fonts/ヒラギノ角ゴ ProN W3.otf
+/System/Library/Fonts/ヒラギノ角ゴ ProN W6.otf
+/System/Library/Frameworks/AVFoundation.framework/
+/System/Library/Frameworks/Accelerate.framework/
+/System/Library/Frameworks/AddressBook.framework/
+/System/Library/Frameworks/AppKit.framework/
+/System/Library/Frameworks/ApplicationServices.framework/
+/System/Library/Frameworks/AudioToolbox.framework/
+/System/Library/Frameworks/AudioUnit.framework/
+/System/Library/Frameworks/CalendarStore.framework/
+/System/Library/Frameworks/Carbon.framework/
+/System/Library/Frameworks/Cocoa.framework/
+/System/Library/Frameworks/CoreAudio.framework/
+/System/Library/Frameworks/CoreData.framework/
+/System/Library/Frameworks/CoreFoundation.framework/
+/System/Library/Frameworks/CoreLocation.framework/
+/System/Library/Frameworks/CoreMIDI.framework/
+/System/Library/Frameworks/CoreMedia.framework/
+/System/Library/Frameworks/CoreMediaIO.framework/
+/System/Library/Frameworks/CoreServices.framework/
+/System/Library/Frameworks/CoreVideo.framework/
+/System/Library/Frameworks/CoreWLAN.framework/
+/System/Library/Frameworks/DirectoryService.framework/
+/System/Library/Frameworks/DiscRecording.framework/
+/System/Library/Frameworks/DiskArbitration.framework/
+/System/Library/Frameworks/Foundation.framework/
+/System/Library/Frameworks/GSS.framework/
+/System/Library/Frameworks/IMServicePlugIn.framework/
+/System/Library/Frameworks/IOBluetooth.framework/
+/System/Library/Frameworks/IOKit.framework/
+/System/Library/Frameworks/IOSurface.framework/
+/System/Library/Frameworks/ImageCaptureCore.framework/
+/System/Library/Frameworks/InstantMessage.framework/
+/System/Library/Frameworks/JavaScriptCore.framework/
+/System/Library/Frameworks/Kerberos.framework/
+/System/Library/Frameworks/LDAP.framework/
+/System/Library/Frameworks/LatentSemanticMapping.framework/
+/System/Library/Frameworks/Message.framework/
+/System/Library/Frameworks/NetFS.framework/
+/System/Library/Frameworks/OpenAL.framework/
+/System/Library/Frameworks/OpenCL.framework/
+/System/Library/Frameworks/OpenDirectory.framework/
+/System/Library/Frameworks/OpenGL.framework/
+/System/Library/Frameworks/PreferencePanes.framework/
+/System/Library/Frameworks/PubSub.framework/
+/System/Library/Frameworks/QTKit.framework/
+/System/Library/Frameworks/Quartz.framework/
+/System/Library/Frameworks/QuartzCore.framework/
+/System/Library/Frameworks/QuickLook.framework/
+/System/Library/Frameworks/QuickTime.framework/
+/System/Library/Frameworks/ScriptingBridge.framework/
+/System/Library/Frameworks/Security.framework/
+/System/Library/Frameworks/SecurityFoundation.framework/
+/System/Library/Frameworks/SecurityInterface.framework/
+/System/Library/Frameworks/ServerNotification.framework/
+/System/Library/Frameworks/ServiceManagement.framework/
+/System/Library/Frameworks/SyncServices.framework/
+/System/Library/Frameworks/SystemConfiguration.framework/
+/System/Library/Frameworks/WebKit.framework/
+/System/Library/Frameworks/vecLib.framework/
+/System/Library/Keyboard Layouts/AppleKeyboardLayouts.bundle/
+/System/Library/OpenDirectory/
+/System/Library/PrivateFrameworks/AOSKit.framework/
+/System/Library/PrivateFrameworks/AOSMigrate.framework/
+/System/Library/PrivateFrameworks/AOSNotification.framework/
+/System/Library/PrivateFrameworks/Admin.framework/
+/System/Library/PrivateFrameworks/AppContainer.framework/
+/System/Library/PrivateFrameworks/AppSandbox.framework/
+/System/Library/PrivateFrameworks/Apple80211.framework/
+/System/Library/PrivateFrameworks/AppleFSCompression.framework/
+/System/Library/PrivateFrameworks/AppleGVA.framework/
+/System/Library/PrivateFrameworks/ApplePushService.framework/
+/System/Library/PrivateFrameworks/AppleSystemInfo.framework/
+/System/Library/PrivateFrameworks/AppleVA.framework/
+/System/Library/PrivateFrameworks/Backup.framework/
+/System/Library/PrivateFrameworks/BezelServices.framework/
+/System/Library/PrivateFrameworks/Bom.framework/
+/System/Library/PrivateFrameworks/CalDAV.framework/
+/System/Library/PrivateFrameworks/CaptiveNetwork.framework/
+/System/Library/PrivateFrameworks/CommerceKit.framework/
+/System/Library/PrivateFrameworks/CommonAuth.framework/
+/System/Library/PrivateFrameworks/ConfigurationProfiles.framework/
+/System/Library/PrivateFrameworks/CoreAUC.framework/
+/System/Library/PrivateFrameworks/CoreDAV.framework/
+/System/Library/PrivateFrameworks/CoreMediaAuthoring.framework/
+/System/Library/PrivateFrameworks/CorePDF.framework/
+/System/Library/PrivateFrameworks/CoreServicesInternal.framework/
+/System/Library/PrivateFrameworks/CoreSymbolication.framework/
+/System/Library/PrivateFrameworks/CoreUI.framework/
+/System/Library/PrivateFrameworks/CoreWLANKit.framework/
+/System/Library/PrivateFrameworks/CrashReporterSupport.framework/
+/System/Library/PrivateFrameworks/DCERPC.framework/
+/System/Library/PrivateFrameworks/DataDetectors.framework/
+/System/Library/PrivateFrameworks/DataDetectorsCore.framework/
+/System/Library/PrivateFrameworks/DebugSymbols.framework/
+/System/Library/PrivateFrameworks/DesktopServicesPriv.framework/
+/System/Library/PrivateFrameworks/DiskImages.framework/
+/System/Library/PrivateFrameworks/DiskManagement.framework/
+/System/Library/PrivateFrameworks/DisplayServices.framework/
+/System/Library/PrivateFrameworks/DotMacLegacy.framework/
+/System/Library/PrivateFrameworks/DotMacSyncManager.framework/
+/System/Library/PrivateFrameworks/EAP8021X.framework/
+/System/Library/PrivateFrameworks/EFILogin.framework/
+/System/Library/PrivateFrameworks/ExchangeWebServices.framework/
+/System/Library/PrivateFrameworks/FTServices.framework/
+/System/Library/PrivateFrameworks/FWAVC.framework/
+/System/Library/PrivateFrameworks/FaceCoreLight.framework/
+/System/Library/PrivateFrameworks/FamilyControls.framework/
+/System/Library/PrivateFrameworks/FileSync.framework/
+/System/Library/PrivateFrameworks/FindMyMac.framework/
+/System/Library/PrivateFrameworks/FinderKit.framework/
+/System/Library/PrivateFrameworks/GenerationalStorage.framework/
+/System/Library/PrivateFrameworks/GoogleContactSync.framework/
+/System/Library/PrivateFrameworks/GraphKit.framework/
+/System/Library/PrivateFrameworks/Heimdal.framework/
+/System/Library/PrivateFrameworks/IMCore.framework/
+/System/Library/PrivateFrameworks/ISSupport.framework/
+/System/Library/PrivateFrameworks/Install.framework/
+/System/Library/PrivateFrameworks/InternetAccounts.framework/
+/System/Library/PrivateFrameworks/KerberosHelper.framework/
+/System/Library/PrivateFrameworks/LoginUIKit.framework/
+/System/Library/PrivateFrameworks/MachineSettings.framework/
+/System/Library/PrivateFrameworks/Marco.framework/
+/System/Library/PrivateFrameworks/MediaKit.framework/
+/System/Library/PrivateFrameworks/MediaToolbox.framework/
+/System/Library/PrivateFrameworks/MultitouchSupport.framework/
+/System/Library/PrivateFrameworks/NetAuth.framework/
+/System/Library/PrivateFrameworks/NetInfo.framework/
+/System/Library/PrivateFrameworks/PackageKit.framework/
+/System/Library/PrivateFrameworks/PerformanceAnalysis.framework/
+/System/Library/PrivateFrameworks/PhoneNumbers.framework/
+/System/Library/PrivateFrameworks/PrintingPrivate.framework/
+/System/Library/PrivateFrameworks/RemoteViewServices.framework/
+/System/Library/PrivateFrameworks/SMBClient.framework/
+/System/Library/PrivateFrameworks/SceneKit.framework/
+/System/Library/PrivateFrameworks/SecCodeWrapper.framework/
+/System/Library/PrivateFrameworks/ServerInformation.framework/
+/System/Library/PrivateFrameworks/SoftwareUpdate.framework/
+/System/Library/PrivateFrameworks/Suggestions.framework/
+/System/Library/PrivateFrameworks/Symbolication.framework/
+/System/Library/PrivateFrameworks/SyncServicesUI.framework/
+/System/Library/PrivateFrameworks/SystemMigration.framework/
+/System/Library/PrivateFrameworks/TrustEvaluationAgent.framework/
+/System/Library/PrivateFrameworks/VideoToolbox.framework/
+/System/Library/PrivateFrameworks/WhitePages.framework/
+/System/Library/PrivateFrameworks/XMPPCore.framework/
+/System/Library/PrivateFrameworks/XPCService.framework/
+/System/Library/PrivateFrameworks/YahooSync.framework/
+/System/Library/PrivateFrameworks/iCalendar.framework/
+/System/Library/PrivateFrameworks/login.framework/
+/System/Library/PrivateFrameworks/nt.framework/
+/System/Library/Sandbox/Profiles/
+/System/Library/SystemProfiler/
+/bin/launchctl
+/etc
+/private/etc/asl.conf
+/private/etc/authorization
+/private/etc/gettytab
+/private/etc/group
+/private/etc/hosts
+/private/etc/kern_loader.conf
+/private/etc/master.passwd
+/private/etc/moduli
+/private/etc/newsyslog.d/wifi.conf
+/private/etc/notify.conf
+/private/etc/pam.d/authorization
+/private/etc/pam.d/other
+/private/etc/pam.d/sshd
+/private/etc/passwd
+/private/etc/pf.os
+/private/etc/protocols
+/private/etc/rc.common
+/private/etc/rpc
+/private/etc/services
+/private/etc/shells
+/private/etc/ssh_config
+/private/etc/sshd_config
+/private/etc/syslog.conf
+/private/etc/ttys
+/private/var/db/dslocal/nodes/Default/
+/sbin/launchd
+/usr/lib/dyld
+/usr/lib/libBSDPClient.A.dylib
+/usr/lib/libCRFSuite.dylib
+/usr/lib/libCoreStorage.dylib
+/usr/lib/libDiagnosticMessagesClient.dylib
+/usr/lib/libMatch.1.dylib
+/usr/lib/libOpenScriptingUtil.dylib
+/usr/lib/libSystem.B.dylib
+/usr/lib/libSystem.dylib
+/usr/lib/libauditd.0.dylib
+/usr/lib/libauto.dylib
+/usr/lib/libbsm.0.dylib
+/usr/lib/libbz2.1.0.dylib
+/usr/lib/libc++.1.dylib
+/usr/lib/libc++.dylib
+/usr/lib/libc++abi.dylib
+/usr/lib/libcrypto.0.9.8.dylib
+/usr/lib/libcsfde.dylib
+/usr/lib/libcups.2.dylib
+/usr/lib/libcurl.4.dylib
+/usr/lib/libedit.3.dylib
+/usr/lib/libexpat.1.dylib
+/usr/lib/libffi.dylib
+/usr/lib/libgcc_s.1.dylib
+/usr/lib/libiconv.2.dylib
+/usr/lib/libicucore.A.dylib
+/usr/lib/liblangid.dylib
+/usr/lib/libncurses.5.4.dylib
+/usr/lib/libobjc.A.dylib
+/usr/lib/libodfde.dylib
+/usr/lib/libpam.2.dylib
+/usr/lib/libpcap.A.dylib
+/usr/lib/libpcre.0.dylib
+/usr/lib/libresolv.9.dylib
+/usr/lib/libsandbox.1.dylib
+/usr/lib/libsasl2.2.dylib
+/usr/lib/libsqlite3.dylib
+/usr/lib/libssl.0.9.8.dylib
+/usr/lib/libstdc++.6.0.9.dylib
+/usr/lib/libstdc++.6.dylib
+/usr/lib/libstdc++.dylib
+/usr/lib/libtidy.A.dylib
+/usr/lib/libutil.dylib
+/usr/lib/libutil1.0.dylib
+/usr/lib/libwebsharing.dylib
+/usr/lib/libxar-nossl.dylib
+/usr/lib/libxar.1.dylib
+/usr/lib/libxml2.2.dylib
+/usr/lib/libxslt.1.dylib
+/usr/lib/libz.1.2.5.dylib
+/usr/lib/libz.1.dylib
+/usr/lib/system/libcache.dylib
+/usr/lib/system/libcommonCrypto.dylib
+/usr/lib/system/libcompiler_rt.dylib
+/usr/lib/system/libcopyfile.dylib
+/usr/lib/system/libdispatch.dylib
+/usr/lib/system/libdnsinfo.dylib
+/usr/lib/system/libdyld.dylib
+/usr/lib/system/libkeymgr.dylib
+/usr/lib/system/libkxld.dylib
+/usr/lib/system/liblaunch.dylib
+/usr/lib/system/libmacho.dylib
+/usr/lib/system/libmathCommon.A.dylib
+/usr/lib/system/libmathCommon.dylib
+/usr/lib/system/libquarantine.dylib
+/usr/lib/system/libremovefile.dylib
+/usr/lib/system/libsystem_blocks.dylib
+/usr/lib/system/libsystem_c.dylib
+/usr/lib/system/libsystem_dnssd.dylib
+/usr/lib/system/libsystem_info.dylib
+/usr/lib/system/libsystem_kernel.dylib
+/usr/lib/system/libsystem_network.dylib
+/usr/lib/system/libsystem_notify.dylib
+/usr/lib/system/libsystem_sandbox.dylib
+/usr/lib/system/libunc.dylib
+/usr/lib/system/libunwind.dylib
+/usr/lib/system/libxpc.dylib
+/usr/libexec/launchproxy
+/usr/libexec/opendirectoryd
+/usr/sbin/notifyd
+/usr/sbin/pboard
+/usr/sbin/syslogd
+/usr/share/icu/icudt46l.dat
+/usr/share/langid/langid.inv
+/usr/share/sandbox/
+/usr/share/zoneinfo/US/Pacific
+/var

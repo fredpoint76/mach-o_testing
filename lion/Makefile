@@ -1,11 +1,14 @@
 # Dynamic programs that use the real libraries of Mac OS X 10.7: a CFRunLoop,
 # threads, locks and libdispatch, sockets, and network interfaces. Needs clang, lld, nm and python3.
 #
-# Three more, only for x86_64, are for WindowServer and an application, i386 or
+# Four more, only for x86_64, are for WindowServer and an application, i386 or
 # x86_64, without a real screen:
 #   event-lock.dylib  gives WindowServer -virtualonly a lock that it lacks
 #   type-text-64      types a text and clicks, in the application in front
 #   capture-ecran-64  writes the image of the virtual screen in a file
+#   ecran-pont-64     copies the virtual screen to /dev/fb0, and sends the keys and
+#                     the mouse of /dev/input to the session
+# The directory smultron starts Smultron with them, in a window.
 # In your copy of the .plist of WindowServer, add the argument -virtualonly to
 # ProgramArguments, and to EnvironmentVariables, DYLD_INSERT_LIBRARIES =
 # /usr/local/lib/event-lock.dylib, after you put the library there.
@@ -23,7 +26,8 @@ LD64ARCH = -arch x86_64 -platform_version macos 10.6 10.7 -no_fixup_chains
 LD64FLAGS = $(LD64ARCH) -e start -no_pie -headerpad 0x400
 
 all: $(foreach p,cfloop threads net netif,$(OUT)/$(p)-32 $(OUT)/$(p)-64) \
-	$(OUT)/event-lock.dylib $(OUT)/type-text-64 $(OUT)/capture-ecran-64
+	$(OUT)/event-lock.dylib $(OUT)/type-text-64 $(OUT)/capture-ecran-64 \
+	$(OUT)/ecran-pont-64
 
 LIBS_cfloop = corefoundation.tbd system.tbd
 LIBS_threads = system.tbd
@@ -31,6 +35,7 @@ LIBS_net = system.tbd
 LIBS_netif = system.tbd
 LIBS_type-text = coregraphics.tbd corefoundation.tbd system.tbd
 LIBS_capture-ecran = coregraphics.tbd corefoundation.tbd system.tbd
+LIBS_ecran-pont = coregraphics.tbd corefoundation.tbd system.tbd
 
 $(OUT):
 	mkdir -p $@
