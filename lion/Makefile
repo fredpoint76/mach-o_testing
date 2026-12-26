@@ -1,5 +1,5 @@
 # Dynamic programs that use the real libraries of Mac OS X 10.7: a CFRunLoop,
-# and threads, locks and libdispatch. Needs clang, lld, nm and python3.
+# threads, locks and libdispatch, and sockets. Needs clang, lld, nm and python3.
 #
 # To run them, the machine needs a kernel with the darwin/integration branch of
 # mach-o_kernel, the Mach module, and dyld and the libraries of a Mac OS X that
@@ -12,10 +12,11 @@ LD64 ?= ld64.lld
 LD64FLAGS = -arch x86_64 -platform_version macos 10.6 10.7 -e start \
 	-no_fixup_chains -no_pie -headerpad 0x400
 
-all: $(OUT)/cfloop-32 $(OUT)/cfloop-64 $(OUT)/threads-32 $(OUT)/threads-64
+all: $(foreach p,cfloop threads net,$(OUT)/$(p)-32 $(OUT)/$(p)-64)
 
 LIBS_cfloop = corefoundation.tbd system.tbd
 LIBS_threads = system.tbd
+LIBS_net = system.tbd
 
 $(OUT):
 	mkdir -p $@
