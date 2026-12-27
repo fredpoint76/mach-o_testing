@@ -13,6 +13,7 @@ here=$(dirname "$(readlink -f "$0")"); out=${OUT:-$here/../out}
 dir=$1 kernel=$2 module=$3; shift 3
 mkdir -p "$dir"; cp "$kernel" "$dir/bzImage"; cp "$here/lancer.sh" "$dir/"
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
+chmod 755 "$t" # it becomes /, which _atsserver has to read
 mkdir -p "$t/usr/local/lib"; cp "$here/init" "$t/"; cp "$module" "$t/mach.ko"
 cp "$out/ecran-pont-64" "$out/font-server-64" "$t/"; cp "$out/event-lock.dylib" "$t/usr/local/lib/"; chmod 755 "$t/init"
 ( cd "$t"; find . | cpio -o -H newc -R 0:0 --quiet ) > "$dir/ours.cpio"
