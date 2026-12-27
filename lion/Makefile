@@ -1,11 +1,12 @@
 # Dynamic programs that use the real libraries of Mac OS X 10.7: a CFRunLoop,
 # threads, locks and libdispatch, sockets, and network interfaces. Needs clang, lld, nm and python3.
 #
-# Four more, only for x86_64, are for WindowServer and an application, i386 or
+# Five more, only for x86_64, are for WindowServer and an application, i386 or
 # x86_64, without a real screen:
 #   event-lock.dylib  gives WindowServer -virtualonly a lock that it lacks
 #   type-text-64      types a text and clicks, in the application in front
 #   capture-ecran-64  writes the image of the virtual screen in a file
+#   font-server-64    font server, in place of fontd, which is encrypted
 #   ecran-pont-64     copies the virtual screen to /dev/fb0, and sends the keys and
 #                     the mouse of /dev/input to the session
 # The directory smultron starts Smultron with them, in a window.
@@ -27,7 +28,7 @@ LD64FLAGS = $(LD64ARCH) -e start -no_pie -headerpad 0x400
 
 all: $(foreach p,cfloop threads net netif,$(OUT)/$(p)-32 $(OUT)/$(p)-64) \
 	$(OUT)/event-lock.dylib $(OUT)/type-text-64 $(OUT)/capture-ecran-64 \
-	$(OUT)/ecran-pont-64
+	$(OUT)/ecran-pont-64 $(OUT)/font-server-64
 
 LIBS_cfloop = corefoundation.tbd system.tbd
 LIBS_threads = system.tbd
@@ -36,6 +37,7 @@ LIBS_netif = system.tbd
 LIBS_type-text = coregraphics.tbd corefoundation.tbd system.tbd
 LIBS_capture-ecran = coregraphics.tbd corefoundation.tbd system.tbd
 LIBS_ecran-pont = coregraphics.tbd corefoundation.tbd system.tbd
+LIBS_font-server = atsserver.tbd system.tbd
 
 $(OUT):
 	mkdir -p $@
@@ -43,7 +45,7 @@ $(OUT):
 $(OUT)/%-32: %.c link386.py corefoundation.tbd system.tbd | $(OUT)
 	python3 link386.py $< $@ $(LIBS_$*)
 
-$(OUT)/%-64: %.c unixthread.py coregraphics.tbd corefoundation.tbd system.tbd | $(OUT)
+$(OUT)/%-64: %.c unixthread.py coregraphics.tbd corefoundation.tbd atsserver.tbd system.tbd | $(OUT)
 	clang -target x86_64-apple-macosx10.6 $(CFLAGS) -c $< -o $@.o
 	$(LD64) $(LD64FLAGS) -o $@.tmp $@.o $(LIBS_$*)
 	python3 unixthread.py $@.tmp $@

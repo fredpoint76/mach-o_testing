@@ -25,7 +25,7 @@ Z
 
 # /plists has the files of Mac OS X for the services that Smultron asks for
 rm -f /System/Library/LaunchDaemons/*
-for s in coreservicesd notifyd syslogd opendirectoryd pboard; do
+for s in coreservicesd notifyd syslogd opendirectoryd pboard FontWorker; do
 	cp /plists/com.apple.$s.plist /System/Library/LaunchDaemons/
 done
 job com.apple.WindowServer '<key>EnvironmentVariables</key><dict><key>DYLD_INSERT_LIBRARIES</key><string>/usr/local/lib/event-lock.dylib</string></dict><key>MachServices</key><dict><key>com.apple.windowserver</key><true/><key>com.apple.windowserver.active</key><dict><key>HideUntilCheckIn</key><true/></dict></dict>' \
@@ -33,6 +33,13 @@ job com.apple.WindowServer '<key>EnvironmentVariables</key><dict><key>DYLD_INSER
 app=/Applications; [ "$BITS" = 32 ] && app=/App32
 job smultron '<key>EnvironmentVariables</key><dict><key>HOME</key><string>/Users/essai</string><key>USER</key><string>root</string></dict>' \
 	$app/Smultron.app/Contents/MacOS/Smultron
+# Not the real fontd, which is encrypted: see font-server.c. Without a font server,
+# Smultron crashes when you select a file in the Open panel.
+job font-server '<key>UserName</key><string>_atsserver</string><key>GroupName</key><string>_atsserver</string><key>MachServices</key><dict><key>com.apple.FontObjectsServer</key><true/><key>com.apple.FontServer</key><true/></dict>' \
+	/font-server-64
+# Smultron would start it, but launchd only allows that in the session of a user
+job com.apple.AppleSpell '<key>EnvironmentVariables</key><dict><key>HOME</key><string>/Users/essai</string><key>USER</key><string>root</string></dict>' \
+	/System/Library/Services/AppleSpell.service/Contents/MacOS/AppleSpell
 job pont '' /ecran-pont-64 $STATS
 chmod 644 /System/Library/LaunchDaemons/*
 

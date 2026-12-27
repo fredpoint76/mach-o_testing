@@ -280,6 +280,7 @@
 /System/Library/PrivateFrameworks/login.framework/
 /System/Library/PrivateFrameworks/nt.framework/
 /System/Library/Sandbox/Profiles/
+/System/Library/Services/AppleSpell.service/
 /System/Library/SystemProfiler/
 /bin/launchctl
 /etc

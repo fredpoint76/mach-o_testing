@@ -268,6 +268,29 @@ static u16 mac_key(u16 c)
 	return c == ' ' ? 49 : 10;
 }
 
+/*
+ * A shortcut: the Mac finds the character from the key. With a string of ours
+ * AppKit no longer finds the key of the event. So Shift has to be as on the
+ * American keyboard: held for ":", which is alone on a key of the French one.
+ */
+static u16 shortcut_key(u32 code, u64 *with)
+{
+	static const char shifted[] = "!1@2#3$4%5^6&7*8(9)0_-+={[}]|\\:;\"'<,>.?/";
+	u16 text = french[code][0] & ~DEAD;
+
+	if (text >= 'a' && text <= 'z')
+		return mac_key(text);
+	if ((*with & FLAG_SHIFT) && french[code][1])
+		text = french[code][1] & ~DEAD;
+	*with &= ~FLAG_SHIFT;
+	for (u32 i = 0; shifted[i]; i += 2)
+		if (shifted[i] == text) {
+			*with |= FLAG_SHIFT;
+			return mac_key(shifted[i + 1]);
+		}
+	return mac_key(text);
+}
+
 /* AltGr comes from Windows as left Control and right Alt */
 static int command(void)
 {
@@ -383,11 +406,10 @@ static void key(u32 code, int value)
 	if (!french[code][0])
 		return;
 	if (command() || held[KEY_RIGHTCTRL] || held[KEY_LEFTALT]) {
-		/*
-		 * A shortcut: the Mac finds the character from the key. With a
-		 * string of ours AppKit no longer finds the key of the event.
-		 */
-		post_key(mac_key(french[code][0] & ~DEAD), down, value == 2, flags(), 0);
+		u64 with = flags();
+		u16 mac = shortcut_key(code, &with);
+
+		post_key(mac, down, value == 2, with, 0);
 		return;
 	}
 	if (down) {
