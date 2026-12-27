@@ -1,7 +1,7 @@
 /*
  * System calls of the test programs. They are the native ones of Linux, so that
  * the Mach-O loader can be tested alone, or those of Darwin with -DDARWIN, for
- * a kernel which translates them. Darwin returns a second value in edx.
+ * a kernel which translates them. Darwin returns a second value in edx or x1.
  */
 typedef unsigned long ulong;
 
@@ -36,6 +36,24 @@ static long sys3(long n, long a, long b, long c)
 # endif
 	return r;
 }
+# define NR_write 4
+# define NR_exit 1
+#elif defined(__aarch64__) && defined(DARWIN)
+static long sys7(long n, long a, long b, long c, long d, long e, long f, long g)
+{
+	register long x16 __asm__("x16") = n;
+	register long x0 __asm__("x0") = a;
+	register long x1 __asm__("x1") = b;
+	register long x2 __asm__("x2") = c;
+	register long x3 __asm__("x3") = d;
+	register long x4 __asm__("x4") = e;
+	register long x5 __asm__("x5") = f;
+	register long x6 __asm__("x6") = g;
+	__asm__ volatile("svc #0x80" : "+r"(x0), "+r"(x1) : "r"(x16), "r"(x2),
+			 "r"(x3), "r"(x4), "r"(x5), "r"(x6) : "memory", "cc");
+	return x0;
+}
+# define sys3(n, a, b, c) sys7(n, a, b, c, 0, 0, 0, 0)
 # define NR_write 4
 # define NR_exit 1
 #elif defined(__aarch64__)

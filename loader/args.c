@@ -16,7 +16,11 @@ __asm__(".globl _start\n_start: mov %rsp, %rdi\n and $-16, %rsp\n call start_c\n
 __asm__(".globl _start\n_start: mov %esp, %eax\n and $-16, %esp\n"
 	" sub $12, %esp\n push %eax\n call start_c\n");
 #elif defined(__aarch64__)
+# ifdef DARWIN	/* from dyld.c */
+__asm__(".globl _start\n_start: bl start_c\n");
+# else
 __asm__(".globl _start\n_start: mov x0, sp\n bl start_c\n");
+# endif
 #endif
 
 static void put_list(const char *name, char **list)

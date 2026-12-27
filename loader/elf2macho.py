@@ -6,6 +6,8 @@
     elf2macho.py --dylinker INPUT.elf OUTPUT    (dyld itself)
     elf2macho.py --fat OUTPUT MACHO...
 
+With --arm64e first, the program is one for arm64e. An ELF section with the name
+__all_image_info is one in the Mach-O file too: the kernel looks for it in dyld.
 Only what the loader needs is written: __PAGEZERO, one segment for each PT_LOAD
 and LC_UNIXTHREAD. This makes test programs without a Mac.
 """
@@ -26,12 +28,27 @@ def align(n):
     return (n + PAGE - 1) & -PAGE
 
 
-def convert(elf, filetype=2, dyld=None):
+def find_section(elf, wanted):
+    """Address and size of a section, or None. Only for 64 bits."""
+    shoff = struct.unpack_from("<Q", elf, 40)[0]
+    shsize, shnum, names = struct.unpack_from("<HHH", elf, 58)
+    sections = [struct.unpack_from("<IIQQQQ", elf, shoff + i * shsize)
+                for i in range(shnum)]
+    for name, _, _, va, _, size in sections:
+        name += sections[names][4]
+        if elf[name:elf.index(b"\0", name)] == wanted:
+            return va, size
+    return None
+
+
+def convert(elf, filetype=2, dyld=None, arm64e=False):
     if elf[:4] != b"\x7fELF":
         sys.exit("not an ELF file")
     is64 = elf[4] == 2
     machine = struct.unpack_from("<H", elf, 18)[0]
     cpu, sub, flavor, words, pc_word, cpu64 = CPUS[machine]
+    if arm64e:
+        sub = 0x80000002    # with a version of the ABI, which is 0
     if is64 != cpu64:
         sys.exit("unsupported ELF class for this machine")
     if is64:
@@ -59,11 +76,19 @@ def convert(elf, filetype=2, dyld=None):
         prot = (flags >> 2 & 1) | (flags & 2) | (flags & 1) << 2
         loads.append((va - pad, memsz + pad, body, prot))
 
+    info = find_section(elf, b"__all_image_info") if is64 else None
+
     def segment(name, va, size, off, filesz, prot):
         fmt = "<II16sQQQQIIII" if is64 else "<II16sIIIIIIII"
-        return struct.pack(fmt, 0x19 if is64 else 1, struct.calcsize(fmt),
+        sect = b""
+        if info and va <= info[0] < va + size:
+            name = "__DATA"
+            sect = struct.pack("<16s16sQQ8I", b"__all_image_info", b"__DATA",
+                               *info, off + info[0] - va, *[0] * 7)
+        return struct.pack(fmt, 0x19 if is64 else 1,
+                           struct.calcsize(fmt) + len(sect),
                            name.encode(), va, size, off, filesz, prot, prot,
-                           0, 0)
+                           1 if sect else 0, 0) + sect
 
     cmds = []
     if filetype == 2:
@@ -113,15 +138,19 @@ def fat(files):
 
 
 def main(args):
+    arm64e = args[:1] == ["--arm64e"]
+    args = args[arm64e:]
     if len(args) >= 3 and args[0] == "--fat":
         out = args[1]
         result = fat([open(f, "rb").read() for f in args[2:]])
     elif len(args) == 4 and args[0] == "--dyld":
         out = args[3]
-        result = convert(open(args[2], "rb").read(), dyld=args[1])
+        result = convert(open(args[2], "rb").read(), dyld=args[1],
+                         arm64e=arm64e)
     elif len(args) == 3 and args[0] == "--dylinker":
         out = args[2]
-        result = convert(open(args[1], "rb").read(), filetype=7)
+        result = convert(open(args[1], "rb").read(), filetype=7,
+                         arm64e=arm64e)
     elif len(args) == 2:
         out = args[1]
         result = convert(open(args[0], "rb").read())
