@@ -1,0 +1,8 @@
+# Names of the files of Mac OS X 10.7 for Cyberduck, in addition to those of
+# ../smultron/lion-files.txt. "/" at the end: the whole directory. They are in the
+# Java packages of the installer; Cyberduck has its own Java,
+# but it uses JavaRuntimeSupport. /plists needs com.apple.audio.coreaudiod.plist too.
+/System/Library/Frameworks/JavaVM.framework/
+/System/Library/Java/
+/System/Library/PrivateFrameworks/JavaLaunching.framework/
+/usr/sbin/coreaudiod
