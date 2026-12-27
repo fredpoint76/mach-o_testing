@@ -50,7 +50,9 @@ boot max dyn-arm64 $good "built for arm64e" "A does nothing" "B signs" \
 	"^apple=executable_path=/init$" "^apple=stack_guard=$hex$" \
 	"^apple=malloc_entropy=$hex,$hex$" "^apple=ptr_munge=$hex$" \
 	"^apple=main_stack=$hex,$hex,$hex,$hex$" "^apple=arm64e_abi=all$"
-boot max dyn-arm64e $good "built for arm64e" "A signs" "B signs"
+# Its keys are off too, and it is told so
+boot max dyn-arm64e $good "built for arm64e" "A does nothing" "B signs" \
+	"^apple=ptrauth_disabled=1$"
 boot cortex-a76 dyn-arm64 $good "built for arm64$" "B does nothing"
 # Without pointer authentication, there is nothing to run arm64e
 boot cortex-a76 dyn-arm64e "error -8"

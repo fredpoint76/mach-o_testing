@@ -75,9 +75,9 @@ static void check_dyld_info(void)
 }
 
 /* Without the instructions, these hints do nothing */
-static void check_pointers(unsigned subtype)
+static void check_pointers(void)
 {
-	int i, a = 0, b = 0, e = (subtype & 0xffffff) == 2;
+	int i, a = 0, b = 0;
 
 	for (i = 0; i < 16; i++) {
 		register ulong x17 __asm__("x17") = (ulong)&data + i;
@@ -93,7 +93,7 @@ static void check_pointers(unsigned subtype)
 	put(b ? "dyld: key B signs\n" : "dyld: key B does nothing\n");
 # ifdef ARM64E
 	put("dyld: built for arm64e\n");
-	if (!b || a != e)
+	if (a || !b)
 		fail("pointer authentication");
 	for (i = a = 0; i < 16; i++) {
 		ulong x = (ulong)&data + i;
@@ -102,11 +102,11 @@ static void check_pointers(unsigned subtype)
 			" pacdb %0, %1" : "+r"(x) : "r"((ulong)i));
 		a |= x != (ulong)&data + i;
 	}
-	if (a != e)
+	if (a)
 		fail("authentication of data pointers");
 # else
 	put("dyld: built for arm64\n");
-	if (a || b || e)
+	if (a || b)
 		fail("the CPU has pointer authentication");
 # endif
 }
@@ -132,7 +132,7 @@ ulong start_c(ulong *sp)
 
 #if defined(__aarch64__) && defined(DARWIN)
 	check_dyld_info();
-	check_pointers(h->sub);
+	check_pointers();
 #endif
 
 #ifdef __x86_64__
