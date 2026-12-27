@@ -4,7 +4,8 @@
 # them and the screen, the keyboard and the mouse of Linux. The machine stops with
 # the application. /conf holds BITS=64 or BITS=32, and TEST=1 for a shell on a virtio
 # port. /app.conf names the application when it is not Smultron, and /www is a site
-# for a browser: only this machine can reach it, it has no network.
+# for a browser, and /serveur a tree of Linux with a server, see ../fugu/serveur.sh:
+# only this machine can reach them, it has no network.
 /bin/busybox --install -s /bin
 mkdir -p /proc /sys /tmp /dev /t /plists /var/root/Desktop /var/root/Documents /var/log
 mount -t proc proc /proc; mount -t sysfs sysfs /sys; mount -t devtmpfs dev /dev
@@ -16,9 +17,14 @@ APP=Smultron dir=/Applications; [ "$BITS" = 32 ] && dir=/App32
 [ -f /app.conf ] && . /app.conf
 label=$(echo "$APP" | tr A-Z a-z)
 ifconfig lo 127.0.0.1 up
-if [ -d /www ]; then
+mkdir -p /dev/pts; mount -t devpts -o ptmxmode=666 devpts /dev/pts && chmod 666 /dev/ptmx
+if [ -d /www ] || [ -d /serveur ]; then
 	printf '127.0.0.1\tlocalhost serveur.essai\n::1\tlocalhost\n' > /private/etc/hosts
-	httpd -p 127.0.0.1:80 -h /www
+fi
+[ -d /www ] && httpd -p 127.0.0.1:80 -h /www
+if [ -d /serveur ]; then
+	# in its own mount namespace: coreservicesd aborts when it sees a volume twice
+	unshare -m sh -c 'mount --bind /dev /serveur/dev; mount -t proc proc /serveur/proc; exec chroot /serveur /start' &
 fi
 
 # job NAME KEYS PROGRAM [ARGUMENT]... : a job of launchd

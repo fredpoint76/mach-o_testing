@@ -1,11 +1,12 @@
 #!/bin/bash
 # lancer.sh 64|32 [veille]: open Smultron, or the application whose name is in the
-# file "nom", in a window. The virtual machine has no
+# file "nom", in a window. The file "message" is shown first, if there is one. The virtual machine has no
 # network and lives in memory. With "veille", it also stops at the end of stdin:
 # the console of Windows, when it is closed, takes wsl.exe away without a signal.
 D=$(dirname "$(readlink -f "$0")"); B=${1:-64}; N=Smultron; [ -f "$D/nom" ] && N=$(cat "$D/nom"); [ "$B" = 32 ] || B=64
 exec 9> "$D/verrou"; [ -n "$PLUSIEURS" ] || flock -n 9 || { echo "$N est déjà ouvert."; exit 3; }
 [ -e /dev/kvm ] || { echo "KVM manque dans Debian : la machine virtuelle ne peut pas démarrer."; exit 4; }
+[ -f "$D/message" ] && cat "$D/message"
 T=$(mktemp -d /dev/shm/$N.XXXXXX); q=
 fin() {
 	trap '' HUP INT TERM

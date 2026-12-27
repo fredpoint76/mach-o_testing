@@ -1,0 +1,7 @@
+# Names of the files of Mac OS X 10.7 for Fugu, in addition to those of
+# ../smultron/lion-files.txt. /plists needs com.apple.audio.coreaudiod.plist too.
+/usr/bin/scp
+/usr/bin/sftp
+/usr/bin/ssh
+/usr/lib/libwrap.7.dylib
+/usr/sbin/coreaudiod
