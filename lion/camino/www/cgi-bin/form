@@ -1,0 +1,4 @@
+#!/bin/sh
+read -r -n "$CONTENT_LENGTH" d
+printf 'Content-Type: text/html; charset=utf-8\r\n\r\n'
+echo "<html><head><title>Reçu</title><link rel=\"stylesheet\" href=\"/style.css\"></head><body><h1>Reçu</h1><p>$(httpd -d "$d" | sed 's/&/\&amp;/g; s/</\&lt;/g')</p><p><a href=\"/\">Retour</a></p></body></html>"

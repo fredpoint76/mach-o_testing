@@ -1,11 +1,12 @@
 #!/bin/bash
-# lancer.sh 64|32 [veille]: open Smultron in a window. The virtual machine has no
+# lancer.sh 64|32 [veille]: open Smultron, or the application whose name is in the
+# file "nom", in a window. The virtual machine has no
 # network and lives in memory. With "veille", it also stops at the end of stdin:
 # the console of Windows, when it is closed, takes wsl.exe away without a signal.
-D=$(dirname "$(readlink -f "$0")"); B=${1:-64}; [ "$B" = 32 ] || B=64
-exec 9> "$D/verrou"; [ -n "$PLUSIEURS" ] || flock -n 9 || { echo "Smultron est déjà ouvert."; exit 3; }
+D=$(dirname "$(readlink -f "$0")"); B=${1:-64}; N=Smultron; [ -f "$D/nom" ] && N=$(cat "$D/nom"); [ "$B" = 32 ] || B=64
+exec 9> "$D/verrou"; [ -n "$PLUSIEURS" ] || flock -n 9 || { echo "$N est déjà ouvert."; exit 3; }
 [ -e /dev/kvm ] || { echo "KVM manque dans Debian : la machine virtuelle ne peut pas démarrer."; exit 4; }
-T=$(mktemp -d /dev/shm/smultron.XXXXXX); q=
+T=$(mktemp -d /dev/shm/$N.XXXXXX); q=
 fin() {
 	trap '' HUP INT TERM
 	if [ -n "$q" ] && kill $q 2>/dev/null; then
@@ -17,7 +18,7 @@ fin() {
 trap fin EXIT; trap 'exit 1' HUP INT TERM
 cat "$D/base.cpio" "$D/bits-$B.cpio" $EXTRA > "$T/i.cpio"
 export SDL_VIDEODRIVER=${SDL_VIDEODRIVER:-x11} DISPLAY=${DISPLAY:-:0}
-qemu-system-x86_64 -name "Smultron ($B bits)" -accel kvm -cpu host -m 8192 -smp 4 \
+qemu-system-x86_64 -name "$N ($B bits)" -accel kvm -cpu host -m 8192 -smp 4 \
 	-kernel "$D/bzImage" -initrd "$T/i.cpio" -append 'console=ttyS0 panic=-1 quiet' \
 	-nic none -no-reboot -monitor none -parallel none \
 	-serial "file:$D/dernier-journal${PLUSIEURS:+-$B}.txt" \

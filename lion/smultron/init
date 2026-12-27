@@ -1,8 +1,10 @@
 #!/bin/busybox sh
 # Start of the virtual machine: launchd and a few services of Mac OS X 10.7, not
-# modified, WindowServer without a real screen, Smultron, and ecran-pont between
+# modified, WindowServer without a real screen, an application, and ecran-pont between
 # them and the screen, the keyboard and the mouse of Linux. The machine stops with
-# Smultron. /conf holds BITS=64 or BITS=32, and TEST=1 for a shell on a virtio port.
+# the application. /conf holds BITS=64 or BITS=32, and TEST=1 for a shell on a virtio
+# port. /app.conf names the application when it is not Smultron, and /www is a site
+# for a browser: only this machine can reach it, it has no network.
 /bin/busybox --install -s /bin
 mkdir -p /proc /sys /tmp /dev /t /plists /var/root/Desktop /var/root/Documents /var/log
 mount -t proc proc /proc; mount -t sysfs sysfs /sys; mount -t devtmpfs dev /dev
@@ -10,7 +12,14 @@ echo 1 > /proc/sys/kernel/printk; echo 0 > /proc/sys/kernel/printk_ratelimit
 echo 4096 > /proc/sys/vm/mmap_min_addr
 insmod /mach.ko
 . /conf
+APP=Smultron dir=/Applications; [ "$BITS" = 32 ] && dir=/App32
+[ -f /app.conf ] && . /app.conf
+label=$(echo "$APP" | tr A-Z a-z)
 ifconfig lo 127.0.0.1 up
+if [ -d /www ]; then
+	printf '127.0.0.1\tlocalhost serveur.essai\n::1\tlocalhost\n' > /private/etc/hosts
+	httpd -p 127.0.0.1:80 -h /www
+fi
 
 # job NAME KEYS PROGRAM [ARGUMENT]... : a job of launchd
 job() {
@@ -23,16 +32,18 @@ job() {
 Z
 }
 
-# /plists has the files of Mac OS X for the services that Smultron asks for
+# /plists has the files of Mac OS X for the services that the application asks for
 rm -f /System/Library/LaunchDaemons/*
 for s in coreservicesd notifyd syslogd opendirectoryd pboard FontWorker; do
 	cp /plists/com.apple.$s.plist /System/Library/LaunchDaemons/
 done
+# Without it, each beep stops the application for 5 seconds: AudioToolbox looks for
+# it 5 times, one second apart. It needs no sound card.
+s=/plists/com.apple.audio.coreaudiod.plist; [ -f $s ] && cp $s /System/Library/LaunchDaemons/
 job com.apple.WindowServer '<key>EnvironmentVariables</key><dict><key>DYLD_INSERT_LIBRARIES</key><string>/usr/local/lib/event-lock.dylib</string></dict><key>MachServices</key><dict><key>com.apple.windowserver</key><true/><key>com.apple.windowserver.active</key><dict><key>HideUntilCheckIn</key><true/></dict></dict>' \
 	/System/Library/Frameworks/ApplicationServices.framework/Frameworks/CoreGraphics.framework/Resources/WindowServer -virtualonly
-app=/Applications; [ "$BITS" = 32 ] && app=/App32
-job smultron '<key>EnvironmentVariables</key><dict><key>HOME</key><string>/Users/essai</string><key>USER</key><string>root</string></dict>' \
-	$app/Smultron.app/Contents/MacOS/Smultron
+job "$label" '<key>EnvironmentVariables</key><dict><key>HOME</key><string>/Users/essai</string><key>USER</key><string>root</string></dict>' \
+	"$dir/$APP.app/Contents/MacOS/$APP"
 # Not the real fontd, which is encrypted: see font-server.c. Without a font server,
 # Smultron crashes when you select a file in the Open panel.
 job font-server '<key>UserName</key><string>_atsserver</string><key>GroupName</key><string>_atsserver</string><key>MachServices</key><dict><key>com.apple.FontObjectsServer</key><true/><key>com.apple.FontServer</key><true/></dict>' \
@@ -63,9 +74,9 @@ fi
 unshare -m -p -f sh -c 'mount -t proc proc /proc; exec /sbin/launchd' > /t/launchd 2>&1 &
 seen=
 while sleep 1; do
-	if grep -qx Smultron /proc/[0-9]*/comm 2>/dev/null; then seen=1; elif [ "$seen" ]; then break; fi
+	if grep -qx "$APP" /proc/[0-9]*/comm 2>/dev/null; then seen=1; elif [ "$seen" ]; then break; fi
 done
-echo "=== Smultron has ended"
+echo "=== $APP has ended"
 dmesg | grep -E 'segfault|traps:|BUG|WARNING|KASAN|Oops|missing|implemented' | sed 's/^\[[^]]*\] //; s/\[[0-9]*\]//' | sort | uniq -c
-tail -40 /var/log/smultron; grep -a smultron /var/log/system.log | tail -5
+tail -40 "/var/log/$label"; grep -a "$label" /var/log/system.log | tail -5
 sync; reboot -f

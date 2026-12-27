@@ -1,0 +1,7 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Page d'essai</title><link rel="stylesheet" href="style.css"></head><body>
+<h1>L’été à Orléans : 25 €</h1><div class="boite"><p>Texte de la page. <a id="lien" href="page2.html">Aller à la page 2</a></p>
+<p><img src="image.png" width="240" height="120" alt="image"></p><p id="js">JavaScript ne marche pas</p>
+<p><button onclick="document.getElementById('js').innerHTML='Bouton : '+(6*7)">Bouton</button></p>
+<form action="/cgi-bin/form" method="post"><input name="nom" id="nom" size="30"> <input type="submit" value="Envoyer"></form>
+<p><a href="fichier.bin">Fichier à télécharger</a></p></div>
+<script>document.getElementById('js').innerHTML='JavaScript marche : '+[1,2,3].join('-');</script></body></html>

@@ -1,0 +1,4 @@
+# Names of the files of Mac OS X 10.7 for Camino, in addition to those of
+# ../smultron/lion-files.txt. /plists needs com.apple.audio.coreaudiod.plist too.
+/usr/lib/libcrypto.0.9.7.dylib
+/usr/sbin/coreaudiod
