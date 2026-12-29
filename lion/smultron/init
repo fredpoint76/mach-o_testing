@@ -15,6 +15,20 @@ insmod /mach.ko
 . /conf
 APP=Smultron dir=/Applications; [ "$BITS" = 32 ] && dir=/App32
 [ -f /app.conf ] && . /app.conf
+
+# keep TAG DIRECTORY: DIRECTORY becomes a directory of the host, see lancer.sh. The
+# first time, it gets the files of the image. Each one is mounted once only:
+# coreservicesd aborts when it sees a volume twice.
+keep() {
+	o=trans=virtio,version=9p2000.L,cache=mmap,msize=262144
+	[ -d "$2" ] && mkdir -p /t/keep && mount -t 9p -o $o "$1" /t/keep || return
+	[ -z "$(ls -A /t/keep)" ] && cp -a "$2/." /t/keep/
+	umount /t/keep && mount -t 9p -o $o "$1" "$2"
+}
+# Closing the window stops the machine at once: do not keep data in memory for long
+echo 20 > /proc/sys/vm/dirty_writeback_centisecs; echo 20 > /proc/sys/vm/dirty_expire_centisecs
+keep maison /private/var/root
+[ -e /Users/essai ] || { mkdir -p /Users; ln -s /private/var/root /Users/essai; }
 label=$(echo "$APP" | tr A-Z a-z)
 ifconfig lo 127.0.0.1 up
 mkdir -p /dev/pts; mount -t devpts -o ptmxmode=666 devpts /dev/pts && chmod 666 /dev/ptmx
@@ -24,6 +38,7 @@ fi
 [ -d /www ] && httpd -p 127.0.0.1:80 -h /www
 if [ -d /serveur ]; then
 	# in its own mount namespace: coreservicesd aborts when it sees a volume twice
+	( keep serveur /serveur/home/essai )
 	unshare -m sh -c 'mount --bind /dev /serveur/dev; mount -t proc proc /serveur/proc; exec chroot /serveur /start' &
 fi
 
