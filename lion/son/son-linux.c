@@ -102,7 +102,7 @@ static int get(u32 object, const struct address *a, u64 *value, int make)
 	case 'ltnc': *v = is_input ? 0 : 2880; return 4;	/* what son-pont keeps */
 	case 'saft': *v = is_input ? 0 : 1024; return 4;
 	case 'dflt':
-	case 'dfls': *v = !is_input; return 4;
+	case 'sflt': *v = !is_input; return 4;
 	case 'nsrt': *(double *)value = RATE; return 8;
 	case 'nsr#':
 		*(struct range *)value = (struct range){ RATE, RATE };
@@ -232,7 +232,7 @@ EXPORT int AudioServerPlugIn_Start(u32 device)
 	if (__sync_fetch_and_add(&running, 1))
 		return 0;
 	if (fifo < 0) /* never wait: O_WRONLY | O_NONBLOCK. Without son-pont, there is no sound */
-		fifo = open("/private/var/run/son", 0x5);
+		fifo = open("/private/var/son-linux", 0x5);
 	start = mach_absolute_time();
 	seed++;
 	return 0;

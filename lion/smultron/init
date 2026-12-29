@@ -84,7 +84,8 @@ job pont '' /ecran-pont-64 $STATS
 f="/Applications/Lecteur de flux.app/Contents/MacOS/lecteur-flux"
 [ -f "$f" ] && job lecteur-flux '<key>EnvironmentVariables</key><dict><key>HOME</key><string>/Users/essai</string><key>USER</key><string>root</string></dict>' "$f" enregistrer
 # Sound: from the driver of coreaudiod to the sound card
-[ -f /son-pont ] && /son-pont /private/var/run/son > /t/son 2>&1 &
+# Not in /private/var/run: launchd empties it when it starts
+[ -f /son-pont ] && /son-pont /private/var/son-linux > /t/son 2>&1 &
 chmod 644 /System/Library/LaunchDaemons/*
 
 # Without this, each key waits for the next refresh of the screen, 123 ms
