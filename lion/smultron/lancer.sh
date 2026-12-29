@@ -9,6 +9,16 @@ exec 9> "$D/verrou"; [ -n "$PLUSIEURS" ] || flock -n 9 || { echo "$N est déjà 
 [ -e /dev/kvm ] || { echo "KVM manque dans Debian : la machine virtuelle ne peut pas démarrer."; exit 4; }
 [ -f "$D/message" ] && cat "$D/message"
 F=${FICHIERS:-$(dirname "$D")/fichiers/$N}; mkdir -p "$F/maison" "$F/serveur" || exit 5
+# Mac OS X looks for "é" as two characters, and Windows writes one: without this, a
+# file added from Windows is in the Open panel but does not open
+python3 -I - "$F/maison" <<'Z'
+import os, sys, unicodedata
+for d, ds, fs in os.walk(sys.argv[1], topdown=False):
+    for n in ds + fs:
+        m = unicodedata.normalize('NFD', n)
+        if m != n and not os.path.lexists(os.path.join(d, m)):
+            os.rename(os.path.join(d, n), os.path.join(d, m))
+Z
 T=$(mktemp -d /dev/shm/$N.XXXXXX); q=
 fin() {
 	trap '' HUP INT TERM

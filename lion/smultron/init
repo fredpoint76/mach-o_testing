@@ -28,7 +28,8 @@ keep() {
 # Closing the window stops the machine at once: do not keep data in memory for long
 echo 20 > /proc/sys/vm/dirty_writeback_centisecs; echo 20 > /proc/sys/vm/dirty_expire_centisecs
 keep maison /private/var/root
-[ -e /Users/essai ] || { mkdir -p /Users; ln -s /private/var/root /Users/essai; }
+# HOME is /Users/essai. The image may hold an empty directory there
+[ -L /Users/essai ] || { mkdir -p /Users/essai; cp -an /Users/essai/. /private/var/root/; rm -rf /Users/essai; ln -s /private/var/root /Users/essai; }
 label=$(echo "$APP" | tr A-Z a-z)
 ifconfig lo 127.0.0.1 up
 mkdir -p /dev/pts; mount -t devpts -o ptmxmode=666 devpts /dev/pts && chmod 666 /dev/ptmx
