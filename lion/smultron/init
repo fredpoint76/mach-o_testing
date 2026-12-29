@@ -86,6 +86,9 @@ f="/Applications/Lecteur de flux.app/Contents/MacOS/lecteur-flux"
 # Sound: from the driver of coreaudiod to the sound card
 # Not in /private/var/run: launchd empties it when it starts
 [ -f /son-pont ] && /son-pont /private/var/son-linux > /t/son 2>&1 &
+# coreaudiod keeps the default device here. When it cannot, it announces a change of
+# device without end, and an application can crash when it closes a sound
+mkdir -p /Library/Preferences/Audio; chown 202:202 /Library/Preferences/Audio # _coreaudiod
 chmod 644 /System/Library/LaunchDaemons/*
 
 # Without this, each key waits for the next refresh of the screen, 123 ms
