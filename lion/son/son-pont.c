@@ -97,6 +97,7 @@ int main(int argc, char **argv)
 		perror(argv[1]);
 		return 1;
 	}
+	chmod(argv[1], 0622); /* coreaudiod is not root */
 	/* also for writing, so that the end of a writer is not the end of the file */
 	fifo = open(argv[1], O_RDWR);
 	if (fifo < 0) {

@@ -20,6 +20,8 @@ mkdir -p "$t/usr/local/lib"; cp "$here/init" "$t/"; cp "$module" "$t/mach.ko"
 chmod 755 "$t" # it becomes /, which _atsserver has to read
 [ -z "$NOM" ] || { echo "$NOM" > "$dir/nom"; echo "APP=$NOM dir=/Applications AQUA=$AQUA" > "$t/app.conf"; }
 cp "$out/ecran-pont-64" "$out/font-server-64" "$out/session-aqua-64" "$out/son-pont" "$t/"; cp "$out/event-lock.dylib" "$t/usr/local/lib/"; chmod 755 "$t/init"
+b="$t/Library/Audio/Plug-Ins/HAL/SonLinux.driver/Contents"; mkdir -p "$b/MacOS"
+cp "$here/../son/Info.plist" "$b/"; cp "$out/SonLinux" "$b/MacOS/"
 ( cd "$t"; find . | cpio -o -H newc -R 0:0 --quiet ) > "$dir/ours.cpio"
 cat "$@" "$dir/ours.cpio" > "$dir/base.cpio"; rm "$dir/ours.cpio"
 python3 "$here/modes.py" "$dir/base.cpio"
