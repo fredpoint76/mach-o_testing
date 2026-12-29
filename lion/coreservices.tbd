@@ -6,6 +6,8 @@ current-version: 53
 compatibility-version: 1
 exports:
   - archs: [ x86_64 ]
-    symbols: [ _AEGetParamPtr, _AEInstallEventHandler, _LSFindApplicationForInfo, _LSOpenFromURLSpec,
+    symbols: [ _AECreateAppleEvent, _AECreateDesc, _AEDisposeDesc,
+               _AEGetParamPtr, _AEInstallEventHandler, _AEPutParamPtr,
+               _AESendMessage, _LSFindApplicationForInfo, _LSOpenFromURLSpec,
                _LSRegisterURL, _LSSetDefaultHandlerForURLScheme ]
 ...

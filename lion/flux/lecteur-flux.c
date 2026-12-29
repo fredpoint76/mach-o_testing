@@ -19,34 +19,39 @@ extern ref CFStringCreateWithCString(ref, const char *, u32);
 extern u8 CFStringGetCString(ref, char *, long, u32);
 extern long CFStringGetLength(ref), CFStringGetMaximumSizeForEncoding(long, u32);
 extern ref CFURLCreateWithBytes(ref, const u8 *, long, u32, ref);
-extern ref CFURLCreateFromFileSystemRepresentation(ref, const u8 *, long, u8);
 extern u8 CFURLCreateDataAndPropertiesFromResource(ref, ref, ref *, ref *, ref, int *);
+extern ref CFDataCreate(ref, const void *, long);
 extern ref CFXMLTreeCreateFromData(ref, ref, ref, u32, long), CFXMLTreeGetNode(ref);
 extern long CFXMLNodeGetTypeCode(ref);
 extern ref CFXMLNodeGetString(ref);
 extern const void *CFXMLNodeGetInfoPtr(ref);
 extern ref CFTreeGetFirstChild(ref), CFTreeGetNextSibling(ref);
 extern ref CFDictionaryGetValue(ref, ref);
-extern ref CFArrayCreate(ref, const ref *, long, const void *);
 extern ref CFBundleGetMainBundle(void), CFBundleCopyBundleURL(ref);
 extern void CFRelease(ref);
-extern const char kCFTypeArrayCallBacks[];
 
-struct spec { ref app, items; const void *parameters; u32 flags; void *context; } __attribute__((packed, aligned(2)));
+struct desc { u32 type; void *data; } __attribute__((packed, aligned(2)));
+struct addrinfo { int flags, family, type, protocol; u32 len; char *name; void *addr; struct addrinfo *next; };
 typedef short handler(const void *event, void *reply, void *context);
 extern short AEInstallEventHandler(u32, u32, handler *, void *, u8);
 extern short AEGetParamPtr(const void *, u32, u32, u32 *, void *, long, long *);
 extern int LSRegisterURL(ref, u8), LSSetDefaultHandlerForURLScheme(ref, ref);
-extern int LSFindApplicationForInfo(u32, ref, ref, void *, ref *), LSOpenFromURLSpec(const struct spec *, ref *);
+extern short AECreateDesc(u32, const void *, long, struct desc *), AEDisposeDesc(struct desc *);
+extern short AECreateAppleEvent(u32, u32, const struct desc *, short, int, struct desc *);
+extern short AEPutParamPtr(struct desc *, u32, u32, const void *, long);
+extern int AESendMessage(const struct desc *, struct desc *, int, long);
 extern void RunApplicationEventLoop(void);
 
 extern int open(const char *, int, ...), close(int), mkdir(const char *, unsigned short);
-extern long write(int, const void *, unsigned long);
+extern long write(int, const void *, unsigned long), read(int, void *, unsigned long);
+extern int socket(int, int, int), connect(int, const void *, u32), setsockopt(int, int, int, const void *, u32);
+extern int getaddrinfo(const char *, const char *, const struct addrinfo *, struct addrinfo **);
+extern void freeaddrinfo(struct addrinfo *);
 extern int snprintf(char *, unsigned long, const char *, ...);
 extern int strcmp(const char *, const char *), strncmp(const char *, const char *, unsigned long);
 extern int strncasecmp(const char *, const char *, unsigned long);
 extern unsigned long strlen(const char *);
-extern char *strrchr(const char *, int), *getenv(const char *);
+extern char *strchr(const char *, int), *strstr(const char *, const char *), *getenv(const char *);
 extern void *malloc(unsigned long), *realloc(void *, unsigned long), free(void *);
 extern void *memcpy(void *, const void *, unsigned long);
 extern void exit(int) __attribute__((noreturn));
@@ -55,10 +60,13 @@ extern void exit(int) __attribute__((noreturn));
 #define ELEMENT		2
 #define TEXT		6
 #define CDATA		7
+#define ENTITY		10
+#define SPACES		12
 /* no metadata, entities replaced, but no external entity */
 #define XML_OPTIONS	(1 << 1 | 1 << 2)
 #define MAX_DEPTH	50
 #define MAX_ITEMS	200
+#define MAX_FEED	(8 << 20)
 
 int NXArgc;
 char **NXArgv, **environ;
@@ -159,6 +167,41 @@ static void add_string(struct text *t, ref string)
 	free(s);
 }
 
+/* CoreFoundation leaves &lt; and &#233; as nodes, whose names are "lt" and "#233" */
+static void add_entity(struct text *t, ref string)
+{
+	static const char names[][6] = { "lt", "<", "gt", ">", "amp", "&", "quot", "\"", "apos", "'" };
+	char name[16], c[4];
+	u32 n = 0;
+	int i, digit, hexa;
+
+	if (!string || !CFStringGetCString(string, name, sizeof(name), UTF8))
+		return;
+	for (i = 0; i < 10; i += 2) {
+		if (!strcmp(name, names[i])) {
+			adds(t, names[i + 1]);
+			return;
+		}
+	}
+	if (name[0] != '#')
+		return;
+	hexa = (name[1] | 32) == 'x';
+	for (i = 1 + hexa; name[i]; i++) {
+		digit = name[i] <= '9' ? name[i] - '0' : (name[i] | 32) - 'a' + 10;
+		if (digit < 0 || digit >= (hexa ? 16 : 10) || n > 0x10ffff)
+			return;
+		n = n * (hexa ? 16 : 10) + digit;
+	}
+	if (n < 32 && n != 9 && n != 10 && n != 13 || n > 0x10ffff || n >> 11 == 0x1b)
+		return;
+	i = n < 0x80 ? 0 : n < 0x800 ? 1 : n < 0x10000 ? 2 : 3;
+	digit = i;
+	for (; i > 0; i--, n >>= 6)
+		c[i] = 0x80 | (n & 0x3f);
+	c[0] = digit ? (0xff00 >> (digit + 1) & 0xff) | n : n;
+	add(t, c, digit + 1);
+}
+
 /* all the text under a node */
 static void add_content(struct text *t, ref tree, int depth)
 {
@@ -168,8 +211,10 @@ static void add_content(struct text *t, ref tree, int depth)
 		ref node = CFXMLTreeGetNode(child);
 		long type = CFXMLNodeGetTypeCode(node);
 
-		if (type == TEXT || type == CDATA)
+		if (type == TEXT || type == CDATA || type == SPACES)
 			add_string(t, CFXMLNodeGetString(node));
+		else if (type == ENTITY)
+			add_entity(t, CFXMLNodeGetString(node));
 		else
 			add_content(t, child, depth + 1);
 	}
@@ -273,13 +318,104 @@ static void walk(ref tree, struct text *title, struct text *articles, int *count
 	}
 }
 
+/*
+ * Fetches an http: address without CFNetwork, which finds no network at all when
+ * configd does not run. No redirection, and only the answer 200.
+ */
+static ref fetch_http(const char *address)
+{
+	struct addrinfo hints = { .type = 1 /* SOCK_STREAM */ }, *list, *a;
+	struct { long sec, usec; } limit = { 10, 0 };
+	char host[256], request[4600], block[4096], *port;
+	const char *path;
+	struct text answer = {};
+	unsigned long size;
+	ref data = 0;
+	long n;
+	int s = -1;
+
+	if (strncasecmp(address, "http://", 7))
+		return 0;
+	address += 7;
+	for (size = 0; address[size]; size++)
+		if ((u8)address[size] <= ' ')
+			return 0;
+	for (size = 0; address[size] && !strchr("/?#", address[size]); size++)
+		;
+	path = address + size;
+	if (!size || size >= sizeof(host) || *path && *path != '/')
+		return 0;
+	memcpy(host, address, size);
+	host[size] = 0;
+	if (strchr(host, '@') || strchr(host, '['))
+		return 0;
+	n = snprintf(request, sizeof(request), "GET %s HTTP/1.0\r\nHost: %s\r\nConnection: close\r\n\r\n",
+		     *path ? path : "/", host);
+	if (n >= (long)sizeof(request))
+		return 0;
+	port = strchr(host, ':');
+	if (port)
+		*port++ = 0;
+	if (getaddrinfo(host, port && *port ? port : "80", &hints, &list))
+		return 0;
+	for (a = list; a; a = a->next) {
+		s = socket(a->family, a->type, a->protocol);
+		if (s < 0)
+			continue;
+		setsockopt(s, 0xffff, 0x1005, &limit, sizeof(limit)); /* SO_SNDTIMEO */
+		setsockopt(s, 0xffff, 0x1006, &limit, sizeof(limit)); /* SO_RCVTIMEO */
+		if (!connect(s, a->addr, a->len))
+			break;
+		close(s);
+		s = -1;
+	}
+	freeaddrinfo(list);
+	if (s < 0)
+		return 0;
+	if (write(s, request, n) == n)
+		while (answer.size < MAX_FEED && (n = read(s, block, sizeof(block))) > 0)
+			add(&answer, block, n);
+	close(s);
+	if (answer.size > 12 && !strncmp(answer.s, "HTTP/1.", 7) && !strncmp(answer.s + 8, " 200", 4)) {
+		const char *body = strstr(answer.s, "\r\n\r\n");
+
+		if (body)
+			data = CFDataCreate(0, body + 4, answer.s + answer.size - body - 4);
+	}
+	free(answer.s);
+	return data;
+}
+
+/* Camino already runs: give it the page with the event that opens an address */
+static int open_in_camino(const char *path)
+{
+	static const char id[] = "org.mozilla.camino";
+	struct desc target, event, reply = { 'null', 0 };
+	char address[1200];
+	int ret;
+
+	snprintf(address, sizeof(address), "file://%s", path);
+	ret = AECreateDesc('bund', id, sizeof(id) - 1, &target);
+	if (ret)
+		return ret;
+	ret = AECreateAppleEvent('GURL', 'GURL', &target, -1, 0, &event);
+	AEDisposeDesc(&target);
+	if (ret)
+		return ret;
+	ret = AEPutParamPtr(&event, '----', 'utf8', address, strlen(address));
+	if (!ret)
+		ret = AESendMessage(&event, &reply, 1, -1); /* kAENoReply */
+	AEDisposeDesc(&event);
+	return ret;
+}
+
 static void show(const char *address)
 {
 	struct text page = {}, title = {}, articles = {};
-	ref url, data = 0, tree = 0, id, file, app = 0;
+	ref url, data = 0, tree = 0;
 	char fetch[4096], path[1100];
 	const char *home = getenv("HOME");
-	int error = 0, count = 0, f, ret;
+	int error = 0, count = 0, f;
 
 	/* feed://host/... and feed:http://host/... */
 	if (!strncasecmp(address, "feed:", 5))
@@ -290,7 +426,10 @@ static void show(const char *address)
 		return;
 	}
 	url = CFURLCreateWithBytes(0, (const u8 *)fetch, strlen(fetch), UTF8, 0);
-	if (url && CFURLCreateDataAndPropertiesFromResource(0, url, &data, 0, 0, &error) && data)
+	data = fetch_http(fetch);
+	if (url && !data && !CFURLCreateDataAndPropertiesFromResource(0, url, &data, 0, 0, &error))
+		data = 0;
+	if (data)
 		tree = CFXMLTreeCreateFromData(0, data, url, XML_OPTIONS, 1);
 	if (tree)
 		walk(tree, &title, &articles, &count, 0);
@@ -326,15 +465,7 @@ static void show(const char *address)
 		say("the page is not complete", page.size);
 	close(f);
 
-	id = CFStringCreateWithCString(0, "org.mozilla.camino", UTF8);
-	ret = LSFindApplicationForInfo(0, id, 0, 0, &app);
-	file = CFURLCreateFromFileSystemRepresentation(0, (const u8 *)path, strlen(path), 0);
-	if (!ret && app && file) {
-		struct spec spec = { .app = app, .items = CFArrayCreate(0, &file, 1, kCFTypeArrayCallBacks), .flags = 1 };
-
-		ret = LSOpenFromURLSpec(&spec, 0);
-	}
-	say("open in Camino", ret);
+	say("open in Camino", open_in_camino(path));
 	free(page.s); free(title.s); free(articles.s);
 }
 
@@ -372,4 +503,8 @@ void cmain(long *sp)
 	RunApplicationEventLoop();
 	exit(0);
 }
+#ifdef __i386__
+__asm__(".globl start\nstart: movl %esp,%eax\n xorl %ebp,%ebp\n andl $-16,%esp\n subl $12,%esp\n pushl %eax\n call cmain\n hlt\n");
+#else
 __asm__(".globl start\nstart: xorl %ebp,%ebp\n movq %rsp,%rdi\n andq $-16,%rsp\n call _cmain\n hlt\n");
+#endif

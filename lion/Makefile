@@ -11,7 +11,9 @@
 #                     the mouse of /dev/input to the session
 #   session-aqua-64   starts a program in an Aqua session of launchd
 #   SonLinux          driver of coreaudiod, for the sound card of Linux
-#   lecteur-flux-64   reader of news feeds for Camino
+#   lecteur-flux-32   reader of news feeds for Camino. In 32 bits: LaunchServices
+#                     refuses a program for x86_64 only with the kernels that do
+#                     not have the sysctl hw.optional.x86_64
 # The directory smultron starts Smultron with them, in a window.
 # In your copy of the .plist of WindowServer, add the argument -virtualonly to
 # ProgramArguments, and to EnvironmentVariables, DYLD_INSERT_LIBRARIES =
@@ -32,7 +34,7 @@ LD64FLAGS = $(LD64ARCH) -e start -no_pie -headerpad 0x400
 all: $(foreach p,cfloop threads net netif,$(OUT)/$(p)-32 $(OUT)/$(p)-64) \
 	$(OUT)/event-lock.dylib $(OUT)/type-text-64 $(OUT)/capture-ecran-64 \
 	$(OUT)/ecran-pont-64 $(OUT)/font-server-64 $(OUT)/session-aqua-64 \
-	$(OUT)/lecteur-flux-64 $(OUT)/son-pont $(OUT)/SonLinux
+	$(OUT)/lecteur-flux-32 $(OUT)/son-pont $(OUT)/SonLinux
 
 LIBS_cfloop = corefoundation.tbd system.tbd
 LIBS_threads = system.tbd
@@ -49,7 +51,7 @@ VPATH = flux:son
 $(OUT):
 	mkdir -p $@
 
-$(OUT)/%-32: %.c link386.py corefoundation.tbd system.tbd | $(OUT)
+$(OUT)/%-32: %.c link386.py corefoundation.tbd system.tbd carbon.tbd coreservices.tbd | $(OUT)
 	python3 link386.py $< $@ $(LIBS_$*)
 
 $(OUT)/%-64: %.c unixthread.py coregraphics.tbd corefoundation.tbd atsserver.tbd system.tbd carbon.tbd coreservices.tbd | $(OUT)

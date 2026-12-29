@@ -6,20 +6,21 @@ current-version: 635.21
 compatibility-version: 150
 exports:
   - archs: [ x86_64 ]
-    symbols: [ _CFAbsoluteTimeGetCurrent, _CFArrayCreate, _CFArrayGetCount, _CFBundleCopyBundleURL,
-               _CFBundleGetMainBundle, _CFDataGetBytePtr, _CFDataGetLength,
-               _CFDictionaryGetValue, _CFEqual, _CFMachPortCreate,
-               _CFMachPortCreateRunLoopSource, _CFMachPortGetPort,
-               _CFPlugInAddInstanceForFactory, _CFRelease, _CFRetain, _CFRunLoopAddSource,
-               _CFRunLoopAddTimer, _CFRunLoopGetCurrent, _CFRunLoopRunInMode,
-               _CFRunLoopSourceCreate, _CFRunLoopSourceSignal, _CFRunLoopStop,
-               _CFRunLoopTimerCreate, _CFRunLoopWakeUp, _CFShow, _CFStringCreateWithCString,
-               _CFStringGetCString, _CFStringGetLength, _CFStringGetMaximumSizeForEncoding,
-               _CFTreeGetFirstChild, _CFTreeGetNextSibling,
-               _CFURLCreateDataAndPropertiesFromResource,
+    symbols: [ _CFAbsoluteTimeGetCurrent, _CFArrayCreate, _CFArrayGetCount,
+               _CFBundleCopyBundleURL, _CFBundleGetMainBundle, _CFDataCreate,
+               _CFDataGetBytePtr, _CFDataGetLength, _CFDictionaryGetValue,
+               _CFEqual, _CFMachPortCreate, _CFMachPortCreateRunLoopSource,
+               _CFMachPortGetPort, _CFPlugInAddInstanceForFactory, _CFRelease,
+               _CFRetain, _CFRunLoopAddSource, _CFRunLoopAddTimer,
+               _CFRunLoopGetCurrent, _CFRunLoopRunInMode, _CFRunLoopSourceCreate,
+               _CFRunLoopSourceSignal, _CFRunLoopStop, _CFRunLoopTimerCreate,
+               _CFRunLoopWakeUp, _CFShow, _CFStringCreateWithCString,
+               _CFStringGetCString, _CFStringGetLength,
+               _CFStringGetMaximumSizeForEncoding, _CFTreeGetFirstChild,
+               _CFTreeGetNextSibling, _CFURLCreateDataAndPropertiesFromResource,
                _CFURLCreateFromFileSystemRepresentation, _CFURLCreateWithBytes,
                _CFUUIDCreateFromUUIDBytes, _CFUUIDGetConstantUUIDWithBytes,
                _CFXMLNodeGetInfoPtr, _CFXMLNodeGetString, _CFXMLNodeGetTypeCode,
-               _CFXMLTreeCreateFromData, _CFXMLTreeGetNode, _kCFRunLoopDefaultMode,
-               _kCFTypeArrayCallBacks ]
+               _CFXMLTreeCreateFromData, _CFXMLTreeGetNode,
+               _kCFRunLoopDefaultMode, _kCFTypeArrayCallBacks ]
 ...

@@ -11,5 +11,5 @@ p="$a/private/var/root/Library/Application Support/Camino"; mkdir -p "$p"
 cp -a "$here/www" "$a/www"; python3 "$here/site.py" "$a/www"; cp "$here/prefs.js" "$p/prefs.js"
 # Camino gives news feeds to another application
 f="$a/Applications/Lecteur de flux.app/Contents"; mkdir -p "$f/MacOS"
-cp "$here/../flux/Info.plist" "$f/"; cp "${OUT:-$here/../out}/lecteur-flux-64" "$f/MacOS/lecteur-flux"
+cp "$here/../flux/Info.plist" "$f/"; cp "${OUT:-$here/../out}/lecteur-flux-32" "$f/MacOS/lecteur-flux"
 NOM=Camino AQUA=1 AJOUTS=$a SEUL32=1 "$here/../smultron/image.sh" "$@"
