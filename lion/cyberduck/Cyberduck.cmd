@@ -11,16 +11,15 @@ echo   chaque transfert, puis « Continue ». En SFTP, il montre d'abord l'empre
 echo   de la clé du serveur : cochez « Always », puis « Allow ».
 echo   Double-clic sur la taille d'un fichier : le recevoir, sur le bureau du Mac.
 echo   Pour envoyer : menu File, puis Upload.
-echo   Clic droit : supprimer, renommer (en FTP seulement : en SFTP, cette vieille
-echo   version de Cyberduck n'y arrive pas avec un serveur récent).
+echo   Clic droit : supprimer, renommer.
 echo.
 echo   Ctrl gauche = touche Commande : Ctrl+C, Ctrl+V, Ctrl+N, Ctrl+Q...
 echo   Ctrl droit  = touche Control        Alt gauche = touche Option
 echo.
 echo   Pas d'Internet : les seuls serveurs sont dans la machine virtuelle.
 echo.
-echo   ATTENTION : la machine virtuelle vit en mémoire. Les fichiers et les
-echo   réglages disparaissent quand elle se ferme.
+echo   Vos fichiers et vos réglages sont gardés. Depuis Windows, ils sont dans
+echo   \\wsl.localhost\Debian\root\mach-o\fichiers\Cyberduck\maison
 echo.
 echo   Pour finir : Ctrl+Q dans Cyberduck, puis « Later » s'il propose de
 echo   faire un don, ou fermez sa fenêtre Linux.

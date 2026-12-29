@@ -19,8 +19,9 @@
 #define RATE	48000
 #define FRAME	4
 #define PERIOD	480
-#define BUFFER	9600		/* 200 ms */
-#define START	2880		/* 60 ms wait before the card starts */
+/* The sound server of WSL can be late: with 60 ms in advance, there were gaps */
+#define BUFFER	19200		/* 400 ms */
+#define START	7200		/* 150 ms wait before the card starts */
 
 static struct snd_interval *interval(struct snd_pcm_hw_params *p, int n)
 {

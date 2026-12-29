@@ -99,7 +99,7 @@ static int get(u32 object, const struct address *a, u64 *value, int make)
 	case 'goin':
 	case 'gone': *v = running > 0; return 4;
 	case 'hidn': *v = 0; return 4;
-	case 'ltnc': *v = is_input ? 0 : 2880; return 4;	/* what son-pont keeps */
+	case 'ltnc': *v = is_input ? 0 : 7200; return 4;	/* what son-pont keeps */
 	case 'saft': *v = is_input ? 0 : 1024; return 4;
 	case 'dflt':
 	case 'sflt': *v = !is_input; return 4;

@@ -19,8 +19,8 @@ echo.
 echo   Ctrl gauche = touche Commande : Ctrl+C, Ctrl+V, Ctrl+S, Ctrl+Q...
 echo   Ctrl droit  = touche Control        Alt gauche = touche Option
 echo.
-echo   ATTENTION : la machine virtuelle vit en mémoire. Les fichiers
-echo   enregistrés dans Smultron disparaissent quand elle se ferme.
+echo   Vos fichiers et vos réglages sont gardés. Depuis Windows, ils sont dans
+echo   \\wsl.localhost\Debian\root\mach-o\fichiers\Smultron\maison
 echo.
 echo   Pour finir : fermez la fenêtre de Smultron, ou Ctrl+Q.
 echo   Fermer cette fenêtre-ci arrête aussi tout, sans rien demander.

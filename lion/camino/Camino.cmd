@@ -10,8 +10,8 @@ echo.
 echo   Pas d'Internet : seul le site d'essai http://serveur.essai/ répond.
 echo   Il est dans la machine virtuelle elle-même.
 echo.
-echo   ATTENTION : la machine virtuelle vit en mémoire. Les fichiers
-echo   téléchargés et les réglages disparaissent quand elle se ferme.
+echo   Vos téléchargements et vos réglages sont gardés. Depuis Windows, ils sont dans
+echo   \\wsl.localhost\Debian\root\mach-o\fichiers\Camino\maison
 echo.
 echo   Pour finir : fermez la fenêtre, ou Ctrl+Q.
 echo   Fermer cette fenêtre-ci arrête aussi tout, sans rien demander.

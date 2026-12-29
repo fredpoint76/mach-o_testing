@@ -14,8 +14,8 @@ echo   Ctrl droit  = touche Control        Alt gauche = touche Option
 echo.
 echo   Pas d'Internet : le seul serveur est dans la machine virtuelle.
 echo.
-echo   ATTENTION : la machine virtuelle vit en mémoire. Les fichiers et les
-echo   réglages disparaissent quand elle se ferme.
+echo   Vos fichiers et vos réglages sont gardés. Depuis Windows, ils sont dans
+echo   \\wsl.localhost\Debian\root\mach-o\fichiers\Fugu\maison
 echo.
 echo   Pour finir : Ctrl+Q dans Fugu, ou fermez sa fenêtre Linux.
 echo   Fermer cette fenêtre-ci arrête aussi tout, sans rien demander.
