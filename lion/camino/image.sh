@@ -9,6 +9,8 @@ here=$(dirname "$(readlink -f "$0")"); a=$(mktemp -d); trap 'rm -rf "$a"' EXIT
 # not /var, which is a link to private/var
 p="$a/private/var/root/Library/Application Support/Camino"; mkdir -p "$p"
 cp -a "$here/www" "$a/www"; python3 "$here/site.py" "$a/www"; cp "$here/prefs.js" "$p/prefs.js"
+d="$a/Applications/Camino.app/Contents/MacOS/defaults/pref"; mkdir -p "$d"
+cp "$here/defauts.js" "$d/lion.js"
 # Camino gives news feeds to another application
 f="$a/Applications/Lecteur de flux.app/Contents"; mkdir -p "$f/MacOS"
 cp "$here/../flux/Info.plist" "$f/"; cp "${OUT:-$here/../out}/lecteur-flux-32" "$f/MacOS/lecteur-flux"

@@ -80,6 +80,11 @@ job font-server '<key>UserName</key><string>_atsserver</string><key>GroupName</k
 job com.apple.AppleSpell '<key>EnvironmentVariables</key><dict><key>HOME</key><string>/Users/essai</string><key>USER</key><string>root</string></dict>' \
 	/System/Library/Services/AppleSpell.service/Contents/MacOS/AppleSpell
 job pont '' /ecran-pont-64 $STATS
+# Without configd, Camino crashes when it quits, and loses its last history. Without
+# the text encoding, configd asks opendirectoryd for the user, and that one waits for
+# configd. It has no plug-ins here: it only says that there is no network.
+[ -f /usr/libexec/configd ] && job com.apple.configd '<key>EnvironmentVariables</key><dict><key>__CF_USER_TEXT_ENCODING</key><string>0x0:0:0</string></dict><key>MachServices</key><dict><key>com.apple.SystemConfiguration.configd</key><true/></dict>' \
+	/usr/libexec/configd
 # The reader of news feeds of Camino has to be known before the first click
 f="/Applications/Lecteur de flux.app/Contents/MacOS/lecteur-flux"
 [ -f "$f" ] && job lecteur-flux '<key>EnvironmentVariables</key><dict><key>HOME</key><string>/Users/essai</string><key>USER</key><string>root</string></dict>' "$f" enregistrer
