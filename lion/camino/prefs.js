@@ -5,6 +5,6 @@ user_pref("browser.startup_page_override.version", "2.1.2");
 user_pref("browser.safebrowsing.enabled", false);
 user_pref("browser.safebrowsing.malware.enabled", false);
 user_pref("camino.check_default_browser", false);
-// Camino starts its programs for news feeds once, so that Mac OS X knows them. Here,
-// launchd refuses: that needs the session of a user.
+// Camino starts its programs for news feeds once, so that Mac OS X knows them. They
+// only send the feed to web sites. Here, ../flux shows it.
 user_pref("camino.last_feed_prelaunch_version", "2112.03.08");

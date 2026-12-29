@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Nouvelles d’essai</title><link>http://serveur.essai/</link><description>Un flux RSS</description>
+<item><title>L’été à Orléans : 25 €</title><link>http://serveur.essai/page2.html</link><pubDate>Tue, 29 Dec 2026 10:00:00 +0100</pubDate><description>&lt;p&gt;Un article &lt;b&gt;avec du HTML&lt;/b&gt; &amp;eacute;chapp&amp;eacute;.&lt;/p&gt;</description></item>
+<item><title><![CDATA[Fromage & vin < 10 €]]></title><link>http://serveur.essai/</link><pubDate>Mon, 28 Dec 2026 18:30:00 +0100</pubDate><description><![CDATA[<p>Un article dans un bloc <i>CDATA</i>.</p><script>document.title='mauvais'</script>]]></description></item>
+<item><title>Un lien refusé</title><link>javascript:alert(1)</link><description>Le titre de cet article ne doit pas être un lien.</description></item>
+</channel></rss>

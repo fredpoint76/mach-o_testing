@@ -1,0 +1,11 @@
+--- !tapi-tbd-v3
+archs: [ x86_64 ]
+platform: macosx
+install-name: '/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices'
+current-version: 53
+compatibility-version: 1
+exports:
+  - archs: [ x86_64 ]
+    symbols: [ _AEGetParamPtr, _AEInstallEventHandler, _LSFindApplicationForInfo, _LSOpenFromURLSpec,
+               _LSRegisterURL, _LSSetDefaultHandlerForURLScheme ]
+...

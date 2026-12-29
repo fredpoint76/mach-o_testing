@@ -64,8 +64,11 @@ done
 s=/plists/com.apple.audio.coreaudiod.plist; [ -f $s ] && cp $s /System/Library/LaunchDaemons/
 job com.apple.WindowServer '<key>EnvironmentVariables</key><dict><key>DYLD_INSERT_LIBRARIES</key><string>/usr/local/lib/event-lock.dylib</string></dict><key>MachServices</key><dict><key>com.apple.windowserver</key><true/><key>com.apple.windowserver.active</key><dict><key>HideUntilCheckIn</key><true/></dict></dict>' \
 	/System/Library/Frameworks/ApplicationServices.framework/Frameworks/CoreGraphics.framework/Resources/WindowServer -virtualonly
+# With AQUA=1 in /app.conf, launchd can start other programs for the application
+run="$dir/$APP.app/Contents/MacOS/$APP"
+[ -z "$AQUA" ] || set -- /session-aqua-64
 job "$label" '<key>EnvironmentVariables</key><dict><key>HOME</key><string>/Users/essai</string><key>USER</key><string>root</string></dict>' \
-	"$dir/$APP.app/Contents/MacOS/$APP"
+	"$@" "$run"
 # Not the real fontd, which is encrypted: see font-server.c. Without a font server,
 # Smultron crashes when you select a file in the Open panel.
 job font-server '<key>UserName</key><string>_atsserver</string><key>GroupName</key><string>_atsserver</string><key>MachServices</key><dict><key>com.apple.FontObjectsServer</key><true/><key>com.apple.FontServer</key><true/></dict>' \
@@ -74,6 +77,11 @@ job font-server '<key>UserName</key><string>_atsserver</string><key>GroupName</k
 job com.apple.AppleSpell '<key>EnvironmentVariables</key><dict><key>HOME</key><string>/Users/essai</string><key>USER</key><string>root</string></dict>' \
 	/System/Library/Services/AppleSpell.service/Contents/MacOS/AppleSpell
 job pont '' /ecran-pont-64 $STATS
+# The reader of news feeds of Camino has to be known before the first click
+f="/Applications/Lecteur de flux.app/Contents/MacOS/lecteur-flux"
+[ -f "$f" ] && job lecteur-flux '<key>EnvironmentVariables</key><dict><key>HOME</key><string>/Users/essai</string><key>USER</key><string>root</string></dict>' "$f" enregistrer
+# Sound: from the driver of coreaudiod to the sound card
+[ -f /son-pont ] && /son-pont /private/var/run/son > /t/son 2>&1 &
 chmod 644 /System/Library/LaunchDaemons/*
 
 # Without this, each key waits for the next refresh of the screen, 123 ms

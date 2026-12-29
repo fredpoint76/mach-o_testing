@@ -1,0 +1,10 @@
+--- !tapi-tbd-v3
+archs: [ x86_64 ]
+platform: macosx
+install-name: '/System/Library/Frameworks/Carbon.framework/Versions/A/Carbon'
+current-version: 153
+compatibility-version: 2
+exports:
+  - archs: [ x86_64 ]
+    symbols: [ _QuitApplicationEventLoop, _RunApplicationEventLoop ]
+...

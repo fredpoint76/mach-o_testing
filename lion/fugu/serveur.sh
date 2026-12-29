@@ -5,8 +5,10 @@
 # account, "essai", which exists only there. PACKAGES is the directory where you
 # extracted openssh-server and openssh-sftp-server with dpkg-deb -x. The password is
 # new each time; MESSAGE gets it, with the fingerprint of the key of the server.
-# With FTP=1, it has the FTP server vsftpd too, from the packages vsftpd and libwrap0.
+# With FTP=1, it has the FTP server vsftpd too, from the packages vsftpd and libwrap0,
+# and sftp-filtre, without which Cyberduck cannot rename a file.
 set -e
+here=$(dirname "$(readlink -f "$0")")
 s=$1/serveur x=$2; mkdir -p "$s"; cd "$s"
 mkdir -p bin etc/ssh usr/sbin usr/lib/openssh lib64 lib/x86_64-linux-gnu dev proc run/sshd var/empty var/log home/essai/dossier
 cp /bin/busybox bin/; cp "$x"/usr/sbin/sshd usr/sbin/; cp "$x"/usr/lib/openssh/{sftp-server,sshd-auth,sshd-session} usr/lib/openssh/
@@ -66,6 +68,10 @@ MACs +hmac-sha1
 Subsystem sftp /usr/lib/openssh/sftp-server
 LogLevel VERBOSE
 Z
+if [ -n "$FTP" ]; then
+	gcc -O2 -static -o usr/lib/openssh/sftp-filtre "$here/sftp-filtre.c"
+	sed -i 's|^Subsystem sftp |&/usr/lib/openssh/sftp-filtre |' etc/ssh/sshd_config
+fi
 cat > start <<'Z'
 #!/bin/busybox sh
 # /init runs it in a chroot, with /dev and /proc

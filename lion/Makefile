@@ -1,7 +1,7 @@
 # Dynamic programs that use the real libraries of Mac OS X 10.7: a CFRunLoop,
 # threads, locks and libdispatch, sockets, and network interfaces. Needs clang, lld, nm and python3.
 #
-# Five more, only for x86_64, are for WindowServer and an application, i386 or
+# Seven more, only for x86_64, are for WindowServer and an application, i386 or
 # x86_64, without a real screen:
 #   event-lock.dylib  gives WindowServer -virtualonly a lock that it lacks
 #   type-text-64      types a text and clicks, in the application in front
@@ -9,6 +9,8 @@
 #   font-server-64    font server, in place of fontd, which is encrypted
 #   ecran-pont-64     copies the virtual screen to /dev/fb0, and sends the keys and
 #                     the mouse of /dev/input to the session
+#   session-aqua-64   starts a program in an Aqua session of launchd
+#   lecteur-flux-64   reader of news feeds for Camino
 # The directory smultron starts Smultron with them, in a window.
 # In your copy of the .plist of WindowServer, add the argument -virtualonly to
 # ProgramArguments, and to EnvironmentVariables, DYLD_INSERT_LIBRARIES =
@@ -28,7 +30,8 @@ LD64FLAGS = $(LD64ARCH) -e start -no_pie -headerpad 0x400
 
 all: $(foreach p,cfloop threads net netif,$(OUT)/$(p)-32 $(OUT)/$(p)-64) \
 	$(OUT)/event-lock.dylib $(OUT)/type-text-64 $(OUT)/capture-ecran-64 \
-	$(OUT)/ecran-pont-64 $(OUT)/font-server-64
+	$(OUT)/ecran-pont-64 $(OUT)/font-server-64 $(OUT)/session-aqua-64 \
+	$(OUT)/lecteur-flux-64 $(OUT)/son-pont
 
 LIBS_cfloop = corefoundation.tbd system.tbd
 LIBS_threads = system.tbd
@@ -38,6 +41,9 @@ LIBS_type-text = coregraphics.tbd corefoundation.tbd system.tbd
 LIBS_capture-ecran = coregraphics.tbd corefoundation.tbd system.tbd
 LIBS_ecran-pont = coregraphics.tbd corefoundation.tbd system.tbd
 LIBS_font-server = atsserver.tbd system.tbd
+LIBS_session-aqua = system.tbd
+LIBS_lecteur-flux = carbon.tbd coreservices.tbd corefoundation.tbd system.tbd
+VPATH = flux:son
 
 $(OUT):
 	mkdir -p $@
@@ -45,12 +51,16 @@ $(OUT):
 $(OUT)/%-32: %.c link386.py corefoundation.tbd system.tbd | $(OUT)
 	python3 link386.py $< $@ $(LIBS_$*)
 
-$(OUT)/%-64: %.c unixthread.py coregraphics.tbd corefoundation.tbd atsserver.tbd system.tbd | $(OUT)
+$(OUT)/%-64: %.c unixthread.py coregraphics.tbd corefoundation.tbd atsserver.tbd system.tbd carbon.tbd coreservices.tbd | $(OUT)
 	clang -target x86_64-apple-macosx10.6 $(CFLAGS) -c $< -o $@.o
 	$(LD64) $(LD64FLAGS) -o $@.tmp $@.o $(LIBS_$*)
 	python3 unixthread.py $@.tmp $@
 	chmod +x $@
 	rm -f $@.o $@.tmp
+
+# For Linux
+$(OUT)/son-pont: son/son-pont.c | $(OUT)
+	gcc -O2 -static -o $@ $<
 
 $(OUT)/%.dylib: %.c system.tbd | $(OUT)
 	clang -target x86_64-apple-macosx10.6 $(CFLAGS) -c $< -o $@.o

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom"><title>Nouvelles d’essai, en Atom</title><id>http://serveur.essai/atom.xml</id><updated>2026-12-29T10:00:00+01:00</updated>
+<entry><title>Un article Atom</title><id>http://serveur.essai/page2.html</id><link rel="self" href="http://serveur.essai/atom.xml"/><link rel="alternate" href="http://serveur.essai/page2.html"/><updated>2026-12-29T10:00:00+01:00</updated><summary>Le résumé de l’article.</summary></entry>
+</feed>
