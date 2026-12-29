@@ -20,7 +20,10 @@ APP=Smultron dir=/Applications; [ "$BITS" = 32 ] && dir=/App32
 # first time, it gets the files of the image. Each one is mounted once only:
 # coreservicesd aborts when it sees a volume twice.
 keep() {
-	o=trans=virtio,version=9p2000.L,cache=mmap,msize=262144
+	# Not cache=mmap: when a program reads the size of a file that another thread
+	# writes, pages of zeros replace a part of it. Not cache=loose: what Windows
+	# changes would not be seen
+	o=trans=virtio,version=9p2000.L,cache=readahead,msize=262144
 	[ -d "$2" ] && mkdir -p /t/keep && mount -t 9p -o $o "$1" /t/keep || return
 	[ -z "$(ls -A /t/keep)" ] && cp -a "$2/." /t/keep/
 	umount /t/keep && mount -t 9p -o $o "$1" "$2"
