@@ -30,11 +30,13 @@ fin() {
 }
 trap fin EXIT; trap 'exit 1' HUP INT TERM
 cat "$D/base.cpio" "$D/bits-$B.cpio" $EXTRA > "$T/i.cpio"
+# 8 GB, or three quarters of what is free: WSL has only half of the memory of the PC
+m=${MEMOIRE:-$(awk '/MemAvailable/ {m = int($2 / 1024 * 3 / 4); print (m > 8192 ? 8192 : m)}' /proc/meminfo)}
 export SDL_VIDEODRIVER=${SDL_VIDEODRIVER:-x11} DISPLAY=${DISPLAY:-:0}
 if [ -z "$SON" ]; then # the server of WSLg, or no sound: without its server, QEMU does not start
 	SON=none; [ -S /mnt/wslg/PulseServer ] && SON=pa,server=unix:/mnt/wslg/PulseServer
 fi
-qemu-system-x86_64 -name "$N ($B bits)" -accel kvm -cpu host -m 8192 -smp 4 \
+qemu-system-x86_64 -name "$N ($B bits)" -accel kvm -cpu host -m $m -smp 4 \
 	-kernel "$D/bzImage" -initrd "$T/i.cpio" -append 'console=ttyS0 panic=-1 quiet' \
 	-virtfs "local,path=$F/maison,mount_tag=maison,security_model=none,multidevs=remap" \
 	-virtfs "local,path=$F/serveur,mount_tag=serveur,security_model=none,multidevs=remap" \
