@@ -34,7 +34,7 @@ $pc = Get-CimInstance Win32_ComputerSystem
 $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
 $memoire = [math]::Round($pc.TotalPhysicalMemory / 1GB)
 Dire "$($cpu.Name.Trim()), $memoire Go de mémoire"
-if ($memoire -lt 12) { Dire "Attention : moins de 12 Go de mémoire, les logiciels peuvent manquer de place." }
+if ($memoire -lt 14) { Dire "Attention : moins de 16 Go de mémoire. WSL n'en prend que la moitié, et les logiciels peuvent manquer de place." }
 # quand un hyperviseur tourne déjà, Windows ne dit plus si la virtualisation est permise
 if (-not $pc.HypervisorPresent -and -not $cpu.VirtualizationFirmwareEnabled) {
 	Arreter "la virtualisation est coupée dans le BIOS. Activez « Intel VT-x » ou « AMD SVM », puis relancez."
@@ -87,7 +87,7 @@ if ($LASTEXITCODE -ne 0) { Arreter "/dev/kvm manque dans $Distribution. Dans %Us
 Dire 'Machine virtuelle rapide (KVM) : oui'
 
 Titre '4. Les programmes de Debian'
-Debian 'export DEBIAN_FRONTEND=noninteractive; apt-get -q update && apt-get -qy install --no-install-recommends qemu-system-x86 qemu-system-gui qemu-system-modules-opengl zstd'
+Debian 'export DEBIAN_FRONTEND=noninteractive; apt-get -q update && apt-get -qy install --no-install-recommends qemu-system-x86 qemu-system-gui qemu-system-modules-opengl zstd python3'
 if ($LASTEXITCODE -ne 0) { Arreter "les programmes n'ont pas pu être installés. Vérifiez la connexion à Internet, puis relancez." }
 
 Titre '5. Les logiciels'

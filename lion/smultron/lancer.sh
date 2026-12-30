@@ -30,14 +30,21 @@ fin() {
 }
 trap fin EXIT; trap 'exit 1' HUP INT TERM
 cat "$D/base.cpio" "$D/bits-$B.cpio" $EXTRA > "$T/i.cpio"
-# 8 GB, or three quarters of what is free: WSL has only half of the memory of the PC
-m=${MEMOIRE:-$(awk '/MemAvailable/ {m = int($2 / 1024 * 3 / 4); print (m > 8192 ? 8192 : m)}' /proc/meminfo)}
+# 8 GB, or three quarters of what is free: WSL has only half of the memory of the PC.
+# The files of Mac OS X are in memory: Cyberduck does not start with 3.5 GB
+m=$MEMOIRE
+if [ -z "$m" ]; then
+	l=$(awk '/MemAvailable/ {print int($2 / 1024)}' /proc/meminfo); m=$((l * 3 / 4))
+	[ $m -le 8192 ] || m=8192
+	[ $m -ge 4000 ] || m=4000
+	[ $l -ge 4300 ] || { echo "Pas assez de mémoire libre dans Debian : $l Mo, il en faut 4300. Fermez les autres logiciels Mac."; exit 6; }
+fi
 export SDL_VIDEODRIVER=${SDL_VIDEODRIVER:-x11} DISPLAY=${DISPLAY:-:0}
 if [ -z "$SON" ]; then # the server of WSLg, or no sound: without its server, QEMU does not start
 	SON=none; [ -S /mnt/wslg/PulseServer ] && SON=pa,server=unix:/mnt/wslg/PulseServer
 fi
 qemu-system-x86_64 -name "$N ($B bits)" -accel kvm -cpu host -m $m -smp 4 \
-	-kernel "$D/bzImage" -initrd "$T/i.cpio" -append 'console=ttyS0 panic=-1 quiet' \
+	-kernel "$D/bzImage" -initrd "$T/i.cpio" -append 'console=ttyS0 panic=-1 quiet initramfs_options=size=90%' \
 	-virtfs "local,path=$F/maison,mount_tag=maison,security_model=none,multidevs=remap" \
 	-virtfs "local,path=$F/serveur,mount_tag=serveur,security_model=none,multidevs=remap" \
 	-audiodev "$SON,id=son" -device virtio-sound-pci,audiodev=son,streams=1 \
