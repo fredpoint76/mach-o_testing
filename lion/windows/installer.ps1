@@ -74,7 +74,14 @@ if ($Verifier) { Titre 'Rien n''a été changé.'; exit 0 }
 if (-not $wsl) {
 	Dire 'Installation de WSL : Windows demande votre accord.'
 	wsl.exe --install --no-distribution
-	if ($LASTEXITCODE -ne 0) { Arreter "WSL n'a pas pu être installé." }
+	if ($LASTEXITCODE -ne 0) {
+		# le wsl.exe fourni avec Windows refuse parfois : le même WSL, de Microsoft, par winget
+		Dire 'Deuxième essai, par winget : Windows demande votre accord.'
+		$code = 1
+		try { $code = (Start-Process winget.exe -Verb RunAs -Wait -PassThru -ArgumentList 'install --id Microsoft.WSL --exact --source winget --disable-interactivity').ExitCode }
+		catch { Dire $_.Exception.Message } # accord refusé, ou pas donné à temps
+		if ($code -ne 0) { Dire "winget : code $code"; Arreter "WSL n'a pas pu être installé." }
+	}
 	wsl.exe --version *> $null
 	if ($LASTEXITCODE -ne 0) { Arreter 'redémarrez le PC, puis relancez Installer.cmd : il reprendra ici.' }
 }
