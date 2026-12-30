@@ -3,6 +3,7 @@
 #   Double-clic sur Installer.cmd, dans le dossier du paquet. Ou, dans PowerShell :
 #   .\installer.ps1 -Verifier      regarde si le PC convient, et ne change rien
 #   .\installer.ps1                installe, ou reprend une installation interrompue
+#   .\installer.ps1 -Logiciels camino     un seul : smultron, camino, fugu, cyberduck
 #
 # Il installe WSL et Debian s'ils manquent, les programmes de Debian nécessaires, puis
 # le paquet logiciels-mac.tar.*, fait par paquet.sh sur le PC où tout marche déjà. On
@@ -12,6 +13,7 @@
 param(
 	[switch]$Verifier,
 	[switch]$Remplacer,
+	[string]$Logiciels = 'tous',
 	[string]$Paquet,
 	[string]$Dossier = (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Logiciels Mac'),
 	[string]$Distribution = 'Debian'
@@ -42,7 +44,8 @@ if (-not $pc.HypervisorPresent -and -not $cpu.VirtualizationFirmwareEnabled) {
 Dire 'Virtualisation : oui'
 $libre = [math]::Round((Get-PSDrive $env:SystemDrive[0]).Free / 1GB)
 Dire "Place libre sur $env:SystemDrive : $libre Go"
-if ($libre -lt 25) { Arreter "il faut 25 Go libres sur $env:SystemDrive." }
+$besoin = if ($Logiciels -eq 'tous') { 25 } else { 12 }
+if ($libre -lt $besoin) { Arreter "il faut $besoin Go libres sur $env:SystemDrive." }
 
 Titre '2. Le paquet'
 if (-not $Paquet) {
@@ -96,7 +99,7 @@ function Chemin($windows) { (wsl.exe -d $Distribution -u root --cd / --exec wslp
 New-Item -ItemType Directory -Force $Dossier | Out-Null
 $options = @()
 if ($Remplacer) { $options += 'remplacer' }
-wsl.exe -d $Distribution -u root --cd / --exec bash (Chemin (Join-Path $ici 'deballer.sh')) (Chemin $Paquet) (Chemin $Dossier) @options
+wsl.exe -d $Distribution -u root --cd / --exec bash (Chemin (Join-Path $ici 'deballer.sh')) (Chemin $Paquet) (Chemin $Dossier) $Logiciels @options
 if ($LASTEXITCODE -ne 0) { Arreter "les logiciels n'ont pas pu être installés." }
 $raccourci = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $Dossier 'Mes fichiers Mac.lnk'))
 $raccourci.TargetPath = "\\wsl.localhost\$Distribution\root\mach-o\fichiers"
