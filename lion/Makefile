@@ -19,7 +19,7 @@
 # ProgramArguments, and to EnvironmentVariables, DYLD_INSERT_LIBRARIES =
 # /usr/local/lib/event-lock.dylib, after you put the library there.
 #
-# To run them, the machine needs a kernel with the darwin/integration branch of
+# To run them, the machine needs a kernel built from the main branch of
 # mach-o_kernel, the Mach module, and dyld and the libraries of a Mac OS X that
 # you have, at their usual paths. No file of Apple is here: the .tbd files only
 # name the symbols that these programs use. Exit code 0 is a success.
